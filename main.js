@@ -722,7 +722,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (newsletterMsg) newsletterMsg.style.display = 'none';
 
                 try {
-                    // Call our unified bridge API
                     const response = await fetch('/api/subscribe', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -732,21 +731,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         })
                     });
 
-                    // We redirect on any successful bridge execution (200 OK)
-                    // Even if Loops failed internally, the bridge returns 200 if Supabase worked.
                     if (response.ok) {
-                        // In-page success feedback instead of redirecting
                         newsletterEmail.value = '';
                         newsletterEmail.disabled = true;
                         newsletterEmail.placeholder = 'REVISA TU BANDEJA DE ENTRADA';
                         
-                        submitBtn.innerHTML = '<span style="color: #43A047; font-weight: 800;">¡CASI LISTO!</span>';
-                        submitBtn.style.borderColor = '#43A047';
+                        newsletterBtn.innerHTML = '<span style="color: #43A047; font-weight: 800;">¡CASI LISTO!</span>';
+                        newsletterBtn.style.borderColor = '#43A047';
                         
-                        // Optional: Reset form after some time if needed, but for now we stay in success state
                         return;
                     } else {
-                        // For non-200, we still try to be graceful
                         const result = await response.json();
                         throw new Error(result.error || 'Error de conexión.');
                     }

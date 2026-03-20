@@ -1,4 +1,3 @@
-// api/subscribe.js
 import { createClient } from '@supabase/supabase-js';
 
 export default async function handler(req, res) {
@@ -6,6 +5,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
+  // Logs para debug en Vercel
+  console.log('--- Newsletter Reset Flow Start ---');
   const { email, username_validation } = req.body;
 
   if (!email) {
@@ -14,26 +15,25 @@ export default async function handler(req, res) {
 
   // Honeypot check
   if (username_validation && username_validation.trim() !== '') {
-    return res.status(200).json({ success: true, message: 'Bot detected' });
+    console.log('Bot detectado - Ignorando registro');
+    return res.status(200).json({ success: true, message: 'Bot filtered' });
   }
 
-  // Initialize Supabase (Service Role for bypass RLS if needed)
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !supabaseServiceKey) {
-    console.error('Missing Supabase configuration');
+    console.error('Missing Supabase Environment Variables');
     return res.status(500).json({ error: 'Server configuration error' });
   }
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
   try {
-    // STEP 1: Supabase Auth SignUp
-    // This triggers the native "Confirm Email" flow from Supabase
+    // 1. Trigger Supabase Auth SignUp (Esto envía el correo de confirmación)
     const { error: authError } = await supabase.auth.signUp({
       email,
-      password: Math.random().toString(36).slice(-10) + 'V1!', // Random secure password
+      password: Math.random().toString(36).slice(-12) + 'V1!', // Password aleatorio seguro
       options: {
         emailRedirectTo: 'https://vanguardcompany.com.co/gracias.html',
       }
@@ -41,23 +41,23 @@ export default async function handler(req, res) {
 
     if (authError) {
       console.error('Supabase Auth Error:', authError);
-      return res.status(500).json({ error: 'Error al iniciar el registro de seguridad.' });
+      return res.status(authError.status || 400).json({ error: authError.message });
     }
 
-    // STEP 2: Public Record Backup (Optional but recommended for the subscriber list)
+    // 2. Crear registro inicial en la tabla pública (confirmed: false)
     const { error: sbError } = await supabase
       .from('newsletter_subscribers')
       .upsert([{ 
         email, 
-        username_validation: username_validation || null,
-        confirmed: false 
+        confirmed: false,
+        username_validation: username_validation || null
       }], { onConflict: 'email' });
 
     if (sbError) {
-      console.error('Supabase DB Error:', sbError);
-      // We don't block because the Auth user was already created
+      console.error('Supabase DB Insert Error:', sbError);
     }
 
+    console.log('Registro exitoso para:', email);
     return res.status(200).json({ success: true });
 
   } catch (error) {
