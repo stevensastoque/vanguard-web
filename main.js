@@ -766,9 +766,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         window.location.href = '/gracias.html';
                         return;
                     } else {
-                        // If Loops fails but Supabase worked, we log it and notify subtly
+                        // If Loops fails but Supabase worked, we log it and redirect anyway to not break UX
                         console.warn('Loops sync failed but data is in Supabase:', result.error);
-                        showMessage(result.error || 'Registro parcial completado.', 'error');
+                        window.location.href = '/gracias.html';
+                        return;
                     }
 
                 } catch (err) {
