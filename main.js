@@ -731,28 +731,27 @@ document.addEventListener('DOMContentLoaded', () => {
                         })
                     });
 
-                    const result = await response.json();
-                    console.log('API Result:', result);
-
                     if (response.ok) {
                         // In-page success feedback
                         newsletterEmail.value = '';
                         newsletterEmail.disabled = true;
                         newsletterEmail.placeholder = 'REVISA TU BANDEJA DE ENTRADA';
                         
-                        newsletterBtn.innerHTML = '<span style="color: #43A047; font-weight: 800;">¡CASI LISTO!</span>';
-                        newsletterBtn.style.borderColor = '#43A047';
+                        // Descriptive Success Message
+                        showMessage('¡YA CASI ESTÁS! REVISA TU CORREO PARA CONFIRMAR.', 'success');
+                        
+                        newsletterBtn.innerHTML = '<span class="status-success">¡ENVIADO!</span>';
+                        newsletterBtn.style.borderColor = 'currentColor';
                         
                         return;
                     } else {
-                        throw new Error(result.error || 'Error de conexión.');
+                        const result = await response.json();
+                        throw new Error(result.error || 'ERROR DE CONEXIÓN.');
                     }
 
                 } catch (err) {
                     console.error('Submission Error:', err);
-                    // Only show critical errors (like validation or total network failure)
-                    // But for this "Hard Reset", we minimize visual alerts.
-                    showMessage('Ocurrió un error. Inténtalo de nuevo.', 'error');
+                    showMessage(err.message || 'OCURRIÓ UN ERROR. INTÉNTALO DE NUEVO.', 'error');
                 } finally {
                     if (window.location.pathname !== '/gracias.html') {
                         newsletterBtn.textContent = originalBtnText;

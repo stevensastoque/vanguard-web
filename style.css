@@ -1065,22 +1065,32 @@ body.footer-active .dependency-ui {
 }
 
 .newsletter-msg.success {
-    color: #43A047;
-    /* Vanguard Digital Green / Success */
+    color: #43A047; /* Vanguard Digital Green / Success */
+    font-weight: 600;
 }
 
 .newsletter-msg.error {
-    color: #E53935;
-    /* Vanguard Artist Red / Error */
+    color: #E53935; /* Vanguard Artist Red / Error */
+    font-weight: 600;
 }
 
 /* Specific colors for messages inside the red hamburger menu */
 .fullscreen-menu .newsletter-msg.success {
-    color: #ffffff;
+    color: #ffffff; /* White Success on Red background */
 }
 
 .fullscreen-menu .newsletter-msg.error {
-    color: var(--bg);
+    color: #000000; /* Pure Black for contrast on Red background */
+    font-weight: 800;
+}
+
+.subscribe-box .status-success {
+    color: #43A047;
+    font-weight: 800;
+}
+
+.fullscreen-menu .subscribe-box .status-success {
+    color: #ffffff;
 }
 
 /* Standard footer bottom spacing */
