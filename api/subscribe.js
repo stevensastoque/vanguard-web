@@ -27,8 +27,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    // We use the Loops Forms API endpoint to trigger native Double Opt-in.
-    // Documentation: https://loops.so/docs/api-reference/forms
+    // UNICA ACCIÓN: Enviar a Loops Form API.
+    // Esto garantiza que Loops use el diseño (Double Opt-in) configurado en el Dashboard.
     const formId = 'cmmylf7l41c1q0iykfqjicl9q';
 
     const response = await fetch(`https://app.loops.so/api/v1/forms/${formId}`, {
@@ -39,7 +39,6 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         email: email,
         firstName: firstName || '',
-        // The Forms API handles the Double Opt-in setting of the form automatically
       }),
     });
 
