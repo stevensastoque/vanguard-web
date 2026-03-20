@@ -691,14 +691,10 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    /* 10. Newsletter Form Submission (Supabase) */
+    /* 10. Newsletter Form Submission (Loops via Serverless API) */
     const newsletterForms = document.querySelectorAll('.newsletter-form');
     
-    if (newsletterForms.length > 0 && typeof supabase !== 'undefined') {
-        const supabaseUrl = 'https://zfvmhaopnivokrnnqfnb.supabase.co';
-        const supabaseKey = 'sb_publishable_-d98i2N5RsDTNSakaeI61A_7JuU4vDS';
-        const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
-
+    if (newsletterForms.length > 0) {
         newsletterForms.forEach(form => {
             const newsletterEmail = form.querySelector('.newsletter-email');
             const honeypot = form.querySelector('.username_validation');
@@ -708,16 +704,8 @@ document.addEventListener('DOMContentLoaded', () => {
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 
-                // Validación Honeypot (Anti-Bot)
-                // Si el bot llena este campo (que un humano no puede ver), detenemos el script pero simulamos éxito
-                if (honeypot && honeypot.value.trim() !== '') {
-                    newsletterEmail.value = '';
-                    honeypot.value = '';
-                    showMessage('¡Casi estás! Revisa tu bandeja de entrada y haz clic en el botón de confirmación para activar tu suscripción.', 'success');
-                    return;
-                }
-                
                 const email = newsletterEmail.value.trim().toLowerCase();
+                const userNameVal = honeypot ? honeypot.value : '';
                 const originalBtnText = newsletterBtn.textContent;
                 
                 // Email validation regex (basic)
@@ -733,33 +721,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 newsletterMsg.style.display = 'none';
 
                 try {
-                    // Insert into Supabase
-                    const { data, error } = await supabaseClient
-                        .from('newsletter_subscribers')
-                        .insert([{ 
+                    // Call our new Serverless API instead of Supabase directly
+                    const response = await fetch('/api/subscribe', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ 
                             email: email,
-                            username_validation: honeypot ? honeypot.value : '' 
-                        }]);
+                            username_validation: userNameVal
+                        })
+                    });
 
-                    if (error) {
-                        // Error detallado en consola para debugging
-                        console.error('Supabase Error Object Completo:', error);
-                        
-                        // Detect if it's a unique constraint violation (already subscribed)
-                        if (error.code === '23505') {
-                            showMessage('Ya estás en nuestra lista de vanguardia.', 'error');
-                            return;
-                        }
-                        throw error;
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        // Show specific errors from the backend (like "already exists")
+                        showMessage(result.error || 'Algo salió mal. Inténtalo de nuevo.', 'error');
+                        return;
                     }
 
                     // Success
                     newsletterEmail.value = '';
-                    showMessage('¡Casi estás! Revisa tu bandeja de entrada y haz clic en el botón de confirmación para activar tu suscripción.', 'success');
+                    showMessage(result.message || '¡Casi estás! Revisa tu email.', 'success');
+
                 } catch (err) {
-                    // Error de red o excepciones JS
-                    console.error('Newsletter Exception:', err);
-                    showMessage('Algo salió mal. Inténtalo de nuevo o verifica tu conexión.', 'error');
+                    console.error('Newsletter Fetch Exception:', err);
+                    showMessage('Error de conexión. Inténtalo más tarde.', 'error');
                 } finally {
                     // Restore button state
                     newsletterBtn.textContent = originalBtnText;
