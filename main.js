@@ -731,7 +731,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         })
                     });
 
+                    const result = await response.json();
+                    console.log('API Result:', result);
+
                     if (response.ok) {
+                        // In-page success feedback
                         newsletterEmail.value = '';
                         newsletterEmail.disabled = true;
                         newsletterEmail.placeholder = 'REVISA TU BANDEJA DE ENTRADA';
@@ -741,7 +745,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         
                         return;
                     } else {
-                        const result = await response.json();
                         throw new Error(result.error || 'Error de conexión.');
                     }
 
