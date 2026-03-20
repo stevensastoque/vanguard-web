@@ -7,7 +7,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const { email, username_validation } = req.body;
+  const { email, firstName, username_validation } = req.body;
 
   // Basic validation
   if (!email) {
@@ -16,28 +16,21 @@ export default async function handler(req, res) {
 
   // Honeypot check (simple anti-bot)
   if (username_validation && username_validation.trim() !== '') {
-    // Return success to the bot to avoid further attempts, but don't process
-    return res.status(200).json({ success: true, message: 'Bot detected, ignoring.' });
+    return res.status(200).json({ success: true, message: 'Bot detected' });
   }
 
   const apiKey = process.env.LOOPS_API_KEY;
 
   if (!apiKey) {
-    console.error('LOOPS_API_KEY is not defined in environment variables');
+    console.error('LOOPS_API_KEY is not defined');
     return res.status(500).json({ error: 'Server configuration error' });
   }
 
   try {
-    // Using /v1/contacts/create results in a direct subscription.
-    // Using /v1/contacts/create with double opt-in usually depends on the account settings or a specific endpoint.
-    // According to Loops documentation, for forms with double opt-in, we use the 'subscribe' flow if configured, 
-    // or we can pass a property. However, the standard way to trigger the confirmation email is using /v1/contacts/create 
-    // BUT ensuring the 'mailingList' or specific confirmed status isn't forced manually if defaults are set.
-    
-    // Correction: To explicitly trigger the "Double Opt-in" flow via API in Loops, 
-    // we should use the specific subscription endpoint if available or ensure we don't bypass it.
-    
-    const response = await fetch('https://app.loops.so/api/v1/contacts/v1/subscribe', {
+    // According to Loops.so API v1:
+    // POST /contacts/create is the recommended way to add a contact.
+    // Double Opt-in is typically a global account setting in Loops or triggered by specific source/form.
+    const response = await fetch('https://app.loops.so/api/v1/contacts/create', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
@@ -45,8 +38,8 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         email: email,
+        firstName: firstName || '',
         source: 'Vanguard Website',
-        // Loops triggers the double opt-in confirmation email automatically when using the subscribe endpoint
       }),
     });
 

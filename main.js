@@ -719,17 +719,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Email validation regex (basic)
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 if (!emailRegex.test(email)) {
-                    showMessage('Por favor, ingresa un email válido.', 'error');
+                    showMessage('Email inválido.', 'error');
                     return;
                 }
 
-                // Loading state
-                newsletterBtn.textContent = 'Cargando...';
+                // 1. UX State: "Enviando..."
+                newsletterBtn.textContent = 'Enviando...';
+                newsletterBtn.disabled = true;
                 newsletterBtn.style.pointerEvents = 'none';
-                newsletterMsg.style.display = 'none';
+                if (newsletterMsg) newsletterMsg.style.display = 'none';
 
                 try {
-                    // 1. Immediate Backup to Supabase
+                    // STEP A: Supabase Backup
                     if (supabaseClient) {
                         const { error: sbError } = await supabaseClient
                             .from('newsletter_subscribers')
@@ -738,41 +739,48 @@ document.addEventListener('DOMContentLoaded', () => {
                                 username_validation: userNameVal 
                             }]);
                         
+                        // If Supabase fails (except for existing email), we show error and stop
                         if (sbError && sbError.code !== '23505') {
-                            console.warn('Supabase backup failed:', sbError);
+                            console.error('Supabase Error:', sbError);
+                            throw new Error('Error al registrar en base de datos. Inténtalo de nuevo.');
                         }
                     }
 
-                    // 2. Send to Loops (triggers Double Opt-in)
+                    // STEP B: Internal API Call for Loops (Cascaded)
                     const response = await fetch('/api/subscribe', {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ 
                             email: email,
                             username_validation: userNameVal
+                            // firstName can be added here if you add an input for it
                         })
                     });
 
                     const result = await response.json();
 
-                    if (!response.ok) {
-                        showMessage(result.error || 'Algo salió mal. Inténtalo de nuevo.', 'error');
+                    // STEP C: Success Redirection
+                    if (response.ok) {
+                        newsletterEmail.value = '';
+                        // Redirect to thanks page
+                        window.location.href = '/gracias.html';
                         return;
+                    } else {
+                        // If Loops fails but Supabase worked, we log it and notify subtly
+                        console.warn('Loops sync failed but data is in Supabase:', result.error);
+                        showMessage(result.error || 'Registro parcial completado.', 'error');
                     }
 
-                    // Success
-                    newsletterEmail.value = '';
-                    showMessage(result.message || '¡Casi estás! Revisa tu email.', 'success');
-
                 } catch (err) {
-                    console.error('Newsletter Fetch Exception:', err);
-                    showMessage('Error de conexión. Inténtalo más tarde.', 'error');
+                    console.error('Flow Error:', err);
+                    showMessage(err.message || 'Error de conexión.', 'error');
                 } finally {
-                    // Restore button state
-                    newsletterBtn.textContent = originalBtnText;
-                    newsletterBtn.style.pointerEvents = 'auto';
+                    // Restore button if we didn't redirect
+                    if (window.location.pathname !== '/gracias.html') {
+                        newsletterBtn.textContent = originalBtnText;
+                        newsletterBtn.disabled = false;
+                        newsletterBtn.style.pointerEvents = 'auto';
+                    }
                 }
             });
 
