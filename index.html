@@ -76,14 +76,39 @@
 
     <!-- Menú Pantalla Completa -->
     <nav class="fullscreen-menu" id="fullscreen-menu">
-        <ul class="fullscreen-menu-links">
-            <li><a href="#academy" class="menu-link">Academy</a></li>
-            <li><a href="#editorial" class="menu-link">Editorial</a></li>
-            <li><a href="#production" class="menu-link">Production</a></li>
-            <li><a href="#digital" class="menu-link">Digital</a></li>
-            <li><a href="#artist" class="menu-link">Artist</a></li>
-            <li><a href="#nosotros" class="menu-link">Nosotros</a></li>
-        </ul>
+        <div class="fullscreen-menu-content">
+            <div class="fullscreen-menu-left">
+                <ul class="fullscreen-menu-links">
+                    <li><a href="#academy" class="menu-link">Academy</a></li>
+                    <li><a href="#editorial" class="menu-link">Editorial</a></li>
+                    <li><a href="#production" class="menu-link">Production</a></li>
+                    <li><a href="#digital" class="menu-link">Digital</a></li>
+                    <li><a href="#artist" class="menu-link">Artist</a></li>
+                    <li><a href="#nosotros" class="menu-link">Nosotros</a></li>
+                </ul>
+            </div>
+            <div class="fullscreen-menu-right">
+                <div class="menu-right-col menu-social">
+                    <h4>SOCIAL</h4>
+                    <ul>
+                        <li><a href="#">Instagram</a></li>
+                        <li><a href="#">LinkedIn</a></li>
+                        <li><a href="#">YouTube</a></li>
+                    </ul>
+                </div>
+                <div class="menu-right-col menu-subscribe">
+                    <label>VANGUARD NEWSLETTER</label>
+                    <form class="subscribe-box newsletter-form">
+                        <span class="bracket">[</span>
+                        <input type="text" class="username_validation" name="username_validation" style="display: none !important;" tabindex="-1" autocomplete="off">
+                        <input type="email" class="newsletter-email" placeholder="EMAIL ADDRESS" required>
+                        <button type="submit" class="newsletter-btn">UNIRSE</button>
+                        <span class="bracket">]</span>
+                    </form>
+                    <p class="newsletter-msg" style="display: none; font-size: 0.65rem; margin-top: 15px; font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; text-align: left;"></p>
+                </div>
+            </div>
+        </div>
     </nav>
 
     <main>
@@ -238,14 +263,14 @@
                 <p>&copy; 2021 - 2026 VANGUARD COMPANY SAS. TODOS LOS DERECHOS RESERVADOS.</p>
                 <div class="footer-subscribe">
                     <label>VANGUARD NEWSLETTER</label>
-                    <form id="newsletter-form" class="subscribe-box">
+                    <form id="footer-newsletter-form" class="subscribe-box newsletter-form">
                         <span class="bracket">[</span>
-                        <input type="text" id="username_validation" name="username_validation" style="display: none !important;" tabindex="-1" autocomplete="off">
-                        <input type="email" id="newsletter-email" placeholder="EMAIL ADDRESS" required>
-                        <button type="submit" id="newsletter-btn">UNIRSE</button>
+                        <input type="text" id="username_validation" class="username_validation" name="username_validation" style="display: none !important;" tabindex="-1" autocomplete="off">
+                        <input type="email" id="newsletter-email" class="newsletter-email" placeholder="EMAIL ADDRESS" required>
+                        <button type="submit" id="newsletter-btn" class="newsletter-btn">UNIRSE</button>
                         <span class="bracket">]</span>
                     </form>
-                    <p id="newsletter-msg" style="display: none; font-size: 0.65rem; margin-top: 15px; font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase;"></p>
+                    <p id="newsletter-msg" class="newsletter-msg" style="display: none; font-size: 0.65rem; margin-top: 15px; font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase;"></p>
                 </div>
             </div>
         </div>

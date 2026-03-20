@@ -320,6 +320,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    /* Text Input Feedback (I-Beam Cursor) */
+    const textInputElements = document.querySelectorAll('input[type="email"], input[type="text"], textarea');
+    textInputElements.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            cursor.classList.remove('active');
+            cursor.classList.add('text-input-active');
+        });
+        el.addEventListener('mouseleave', () => {
+            cursor.classList.remove('text-input-active');
+        });
+    });
+
     /* 4. Immersive Scroll (GSAP + ScrollTrigger) */
     gsap.registerPlugin(ScrollTrigger);
 
@@ -680,85 +692,90 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* 10. Newsletter Form Submission (Supabase) */
-    const newsletterForm = document.getElementById('newsletter-form');
-    const newsletterEmail = document.getElementById('newsletter-email');
-    const honeypot = document.getElementById('username_validation');
-    const newsletterBtn = document.getElementById('newsletter-btn');
-    const newsletterMsg = document.getElementById('newsletter-msg');
+    const newsletterForms = document.querySelectorAll('.newsletter-form');
     
-    if (newsletterForm && typeof supabase !== 'undefined') {
+    if (newsletterForms.length > 0 && typeof supabase !== 'undefined') {
         const supabaseUrl = 'https://zfvmhaopnivokrnnqfnb.supabase.co';
         const supabaseKey = 'sb_publishable_-d98i2N5RsDTNSakaeI61A_7JuU4vDS';
         const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
-        newsletterForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            // Validación Honeypot (Anti-Bot)
-            // Si el bot llena este campo (que un humano no puede ver), detenemos el script pero simulamos éxito
-            if (honeypot && honeypot.value.trim() !== '') {
-                newsletterEmail.value = '';
-                honeypot.value = '';
-                showMessage('¡Casi estás! Revisa tu bandeja de entrada y haz clic en el botón de confirmación para activar tu suscripción.', 'success');
-                return;
-            }
-            
-            const email = newsletterEmail.value.trim().toLowerCase();
-            const originalBtnText = newsletterBtn.textContent;
-            
-            // Email validation regex (basic)
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(email)) {
-                showMessage('Por favor, ingresa un email válido.', 'error');
-                return;
-            }
+        newsletterForms.forEach(form => {
+            const newsletterEmail = form.querySelector('.newsletter-email');
+            const honeypot = form.querySelector('.username_validation');
+            const newsletterBtn = form.querySelector('.newsletter-btn');
+            const newsletterMsg = form.parentNode.querySelector('.newsletter-msg');
 
-            // Loading state
-            newsletterBtn.textContent = 'Cargando...';
-            newsletterBtn.style.pointerEvents = 'none';
-            newsletterMsg.style.display = 'none';
-
-            try {
-                // Insert into Supabase
-                const { data, error } = await supabaseClient
-                    .from('newsletter_subscribers')
-                    .insert([{ 
-                        email: email,
-                        username_validation: honeypot ? honeypot.value : '' 
-                    }]);
-
-                if (error) {
-                    // Error detallado en consola para debugging
-                    console.error('Supabase Error Object Completo:', error);
-                    
-                    // Detect if it's a unique constraint violation (already subscribed)
-                    if (error.code === '23505') {
-                        showMessage('Ya estás en nuestra lista de vanguardia.', 'error');
-                        return;
-                    }
-                    throw error;
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Validación Honeypot (Anti-Bot)
+                // Si el bot llena este campo (que un humano no puede ver), detenemos el script pero simulamos éxito
+                if (honeypot && honeypot.value.trim() !== '') {
+                    newsletterEmail.value = '';
+                    honeypot.value = '';
+                    showMessage('¡Casi estás! Revisa tu bandeja de entrada y haz clic en el botón de confirmación para activar tu suscripción.', 'success');
+                    return;
+                }
+                
+                const email = newsletterEmail.value.trim().toLowerCase();
+                const originalBtnText = newsletterBtn.textContent;
+                
+                // Email validation regex (basic)
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showMessage('Por favor, ingresa un email válido.', 'error');
+                    return;
                 }
 
-                // Success
-                newsletterEmail.value = '';
-                showMessage('¡Casi estás! Revisa tu bandeja de entrada y haz clic en el botón de confirmación para activar tu suscripción.', 'success');
-            } catch (err) {
-                // Error de red o excepciones JS
-                console.error('Newsletter Exception:', err);
-                showMessage('Algo salió mal. Inténtalo de nuevo o verifica tu conexión.', 'error');
-            } finally {
-                // Restore button state
-                newsletterBtn.textContent = originalBtnText;
-                newsletterBtn.style.pointerEvents = 'auto';
+                // Loading state
+                newsletterBtn.textContent = 'Cargando...';
+                newsletterBtn.style.pointerEvents = 'none';
+                newsletterMsg.style.display = 'none';
+
+                try {
+                    // Insert into Supabase
+                    const { data, error } = await supabaseClient
+                        .from('newsletter_subscribers')
+                        .insert([{ 
+                            email: email,
+                            username_validation: honeypot ? honeypot.value : '' 
+                        }]);
+
+                    if (error) {
+                        // Error detallado en consola para debugging
+                        console.error('Supabase Error Object Completo:', error);
+                        
+                        // Detect if it's a unique constraint violation (already subscribed)
+                        if (error.code === '23505') {
+                            showMessage('Ya estás en nuestra lista de vanguardia.', 'error');
+                            return;
+                        }
+                        throw error;
+                    }
+
+                    // Success
+                    newsletterEmail.value = '';
+                    showMessage('¡Casi estás! Revisa tu bandeja de entrada y haz clic en el botón de confirmación para activar tu suscripción.', 'success');
+                } catch (err) {
+                    // Error de red o excepciones JS
+                    console.error('Newsletter Exception:', err);
+                    showMessage('Algo salió mal. Inténtalo de nuevo o verifica tu conexión.', 'error');
+                } finally {
+                    // Restore button state
+                    newsletterBtn.textContent = originalBtnText;
+                    newsletterBtn.style.pointerEvents = 'auto';
+                }
+            });
+
+            function showMessage(msg, type) {
+                if (newsletterMsg) {
+                    newsletterMsg.textContent = msg;
+                    newsletterMsg.className = `newsletter-msg ${type}`;
+                    newsletterMsg.style.display = 'block';
+                    newsletterMsg.style.opacity = '1';
+                }
             }
         });
-
-        function showMessage(msg, type) {
-            newsletterMsg.textContent = msg;
-            newsletterMsg.className = type;
-            newsletterMsg.style.display = 'block';
-            newsletterMsg.style.opacity = '1';
-        }
     }
 
 });

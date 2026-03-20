@@ -209,6 +209,14 @@ body.preloading {
     opacity: 0.6;
 }
 
+#custom-cursor.text-input-active {
+    width: 2px !important;
+    height: 24px !important;
+    border-radius: 0 !important;
+    transform: translate(-50%, -50%) scale(1) !important;
+    opacity: 0.9 !important;
+}
+
 /* Animated Organic Waves */
 #hero-waves {
     position: absolute;
@@ -352,14 +360,78 @@ header.footer-glass::before {
     /* Same Vibrant Vanguard Red as the loader and hero */
     z-index: 999;
     display: flex;
-    justify-content: flex-start;
-    /* Align menu content to the left */
+    justify-content: center;
     align-items: center;
-    padding-left: 12vw;
-    /* Indent space from the left */
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.6s ease;
+}
+
+.fullscreen-menu-content {
+    display: flex;
+    justify-content: space-between;
+    width: 80%;
+    max-width: 1200px;
+    align-items: flex-end; /* Align right panel below links */
+}
+
+.fullscreen-menu-left {
+    flex: 1;
+}
+
+.fullscreen-menu-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 60px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fullscreen-menu.active .fullscreen-menu-right {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.4s;
+}
+
+.menu-right-col h4,
+.menu-right-col label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    margin-bottom: 25px;
+    color: #ffffff;
+    text-transform: uppercase;
+    text-align: right;
+    display: block;
+}
+
+.menu-right-col ul {
+    list-style: none;
+    text-align: right;
+}
+
+.menu-right-col ul li {
+    margin-bottom: 12px;
+}
+
+.menu-right-col a {
+    text-decoration: none;
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 400;
+    transition: opacity 0.3s;
+}
+
+.menu-right-col a:hover {
+    opacity: 0.5;
+}
+
+.menu-subscribe {
+    max-width: 350px;
+    width: 100%;
 }
 
 .fullscreen-menu.active {
@@ -375,7 +447,7 @@ header.footer-glass::before {
 }
 
 .fullscreen-menu-links li {
-    margin: 10px 0;
+    margin: 5px 0;
     transform: translateY(40px);
     opacity: 0;
     transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
@@ -416,8 +488,8 @@ header.footer-glass::before {
     color: #ffffff;
     /* Forced white text */
     text-decoration: none;
-    font-size: 3.5rem;
-    /* Reduced from 4.5rem for better balance */
+    font-size: 2.8rem;
+    /* Further reduced from 3.5rem for more compact look */
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: -0.02em;
@@ -951,6 +1023,16 @@ body.footer-active .dependency-ui {
     outline: none;
 }
 
+.subscribe-box input::placeholder {
+    color: #ffffff;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.subscribe-box input:focus::placeholder {
+    opacity: 0;
+}
+
 .subscribe-box button {
     background: transparent;
     border: none;
@@ -959,23 +1041,38 @@ body.footer-active .dependency-ui {
     font-weight: 800;
     letter-spacing: 0.1em;
     cursor: none !important;
-    transition: opacity 0.3s;
+    transition: color 0.4s ease, opacity 0.3s, transform 0.4s ease;
 }
 
 .subscribe-box button:hover {
     opacity: 0.6;
 }
 
-#newsletter-msg {
+/* Hover special color for the menu button (turns black on red background) */
+.fullscreen-menu .subscribe-box button:hover {
+    color: var(--bg);
+    opacity: 1;
+}
+
+.newsletter-msg {
     transition: opacity 0.3s ease;
 }
 
-#newsletter-msg.success {
+.newsletter-msg.success {
     color: #43A047; /* Vanguard Digital Green / Success */
 }
 
-#newsletter-msg.error {
+.newsletter-msg.error {
     color: #E53935; /* Vanguard Artist Red / Error */
+}
+
+/* Specific colors for messages inside the red hamburger menu */
+.fullscreen-menu .newsletter-msg.success {
+    color: #ffffff;
+}
+
+.fullscreen-menu .newsletter-msg.error {
+    color: var(--bg);
 }
 
 /* Standard footer bottom spacing */
@@ -1297,7 +1394,26 @@ body.modal-open #custom-cursor {
     }
 
     .fullscreen-menu {
-        padding-left: 20px;
+        padding-left: 0;
+    }
+
+    .fullscreen-menu-content {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 40px;
+        width: 85%;
+    }
+
+    .fullscreen-menu-right {
+        align-items: flex-start;
+        gap: 30px;
+    }
+
+    .menu-right-col h4,
+    .menu-right-col label,
+    .menu-right-col ul {
+        text-align: left;
     }
 
     .menu-link {
