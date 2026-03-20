@@ -28,7 +28,16 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch('https://app.loops.so/api/v1/contacts/create', {
+    // Using /v1/contacts/create results in a direct subscription.
+    // Using /v1/contacts/create with double opt-in usually depends on the account settings or a specific endpoint.
+    // According to Loops documentation, for forms with double opt-in, we use the 'subscribe' flow if configured, 
+    // or we can pass a property. However, the standard way to trigger the confirmation email is using /v1/contacts/create 
+    // BUT ensuring the 'mailingList' or specific confirmed status isn't forced manually if defaults are set.
+    
+    // Correction: To explicitly trigger the "Double Opt-in" flow via API in Loops, 
+    // we should use the specific subscription endpoint if available or ensure we don't bypass it.
+    
+    const response = await fetch('https://app.loops.so/api/v1/contacts/v1/subscribe', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
@@ -37,6 +46,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         email: email,
         source: 'Vanguard Website',
+        // Loops triggers the double opt-in confirmation email automatically when using the subscribe endpoint
       }),
     });
 

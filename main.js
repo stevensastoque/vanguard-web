@@ -691,9 +691,17 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    /* 10. Newsletter Form Submission (Loops via Serverless API) */
+    /* 10. Newsletter Form Submission (Supabase + Loops API) */
     const newsletterForms = document.querySelectorAll('.newsletter-form');
     
+    // Initialize Supabase for immediate data backup
+    let supabaseClient = null;
+    if (typeof supabase !== 'undefined') {
+        const supabaseUrl = 'https://zfvmhaopnivokrnnqfnb.supabase.co';
+        const supabaseKey = 'sb_publishable_-d98i2N5RsDTNSakaeI61A_7JuU4vDS';
+        supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+    }
+
     if (newsletterForms.length > 0) {
         newsletterForms.forEach(form => {
             const newsletterEmail = form.querySelector('.newsletter-email');
@@ -721,7 +729,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 newsletterMsg.style.display = 'none';
 
                 try {
-                    // Call our new Serverless API instead of Supabase directly
+                    // 1. Immediate Backup to Supabase
+                    if (supabaseClient) {
+                        const { error: sbError } = await supabaseClient
+                            .from('newsletter_subscribers')
+                            .insert([{ 
+                                email: email,
+                                username_validation: userNameVal 
+                            }]);
+                        
+                        if (sbError && sbError.code !== '23505') {
+                            console.warn('Supabase backup failed:', sbError);
+                        }
+                    }
+
+                    // 2. Send to Loops (triggers Double Opt-in)
                     const response = await fetch('/api/subscribe', {
                         method: 'POST',
                         headers: {
@@ -736,7 +758,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const result = await response.json();
 
                     if (!response.ok) {
-                        // Show specific errors from the backend (like "already exists")
                         showMessage(result.error || 'Algo salió mal. Inténtalo de nuevo.', 'error');
                         return;
                     }
