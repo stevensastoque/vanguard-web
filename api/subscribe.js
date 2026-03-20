@@ -27,20 +27,19 @@ export default async function handler(req, res) {
   }
 
   try {
-    // According to Loops.so API v1:
-    // POST /contacts/create is the recommended way to add a contact.
-    // Double Opt-in is typically a global account setting in Loops or triggered by specific source/form.
-    const response = await fetch('https://app.loops.so/api/v1/contacts/create', {
+    // We use the Loops Forms API endpoint to trigger native Double Opt-in.
+    // Documentation: https://loops.so/docs/api-reference/forms
+    const formId = 'cmmylf7l41c1q0iykfqjicl9q';
+
+    const response = await fetch(`https://app.loops.so/api/v1/forms/${formId}`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         email: email,
         firstName: firstName || '',
-        source: 'Vanguard Website',
-        subscribed: false, // Forces Double Opt-in / Confirmation email if configured in Loops
+        // The Forms API handles the Double Opt-in setting of the form automatically
       }),
     });
 
