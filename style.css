@@ -373,22 +373,21 @@ header.footer-glass::before {
 .fullscreen-menu-content {
     display: flex;
     justify-content: space-between;
-    width: 80%;
-    max-width: 1200px;
-    align-items: flex-end;
-    /* Align right panel below links */
+    width: 90%;
+    max-width: 1400px;
+    align-items: center; /* Centered layout feels more premium */
 }
 
 .fullscreen-menu-left {
-    flex: 1;
+    flex: 1.2;
 }
 
 .fullscreen-menu-right {
-    flex: 1;
+    flex: 0.8;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 60px;
+    gap: 40px;
     opacity: 0;
     transform: translateY(40px);
     transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
@@ -492,8 +491,8 @@ header.footer-glass::before {
     color: #ffffff;
     /* Forced white text */
     text-decoration: none;
-    font-size: 2.8rem;
-    /* Further reduced from 3.5rem for more compact look */
+    font-size: 2.2rem;
+    /* Reduced for a more elegant, gallery-like feel */
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: -0.02em;
