@@ -375,7 +375,7 @@ header.footer-glass::before {
 }
 
 .fullscreen-menu-links li {
-    margin: 20px 0;
+    margin: 10px 0;
     transform: translateY(40px);
     opacity: 0;
     transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
@@ -416,8 +416,8 @@ header.footer-glass::before {
     color: #ffffff;
     /* Forced white text */
     text-decoration: none;
-    font-size: 4.5rem;
-    /* Larger font for left alignment */
+    font-size: 3.5rem;
+    /* Reduced from 4.5rem for better balance */
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: -0.02em;
@@ -428,8 +428,8 @@ header.footer-glass::before {
 .menu-link:hover {
     color: var(--bg);
     /* Black background color on hover */
-    transform: translateX(20px);
-    /* Slide slightly to the right */
+    transform: translateX(10px);
+    /* Reduced slide on hover */
     opacity: 1;
 }
 
