@@ -71,7 +71,8 @@ body.preloading {
 .preloader-panel {
     flex: 1;
     height: 100%;
-    background-color: #080808; /* Ultra-deep sleek off-black for Kode feel */
+    background-color: #080808;
+    /* Ultra-deep sleek off-black for Kode feel */
     will-change: transform;
 }
 
@@ -129,7 +130,8 @@ body.preloading {
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 1; /* Stay ABOVE .preloader-panels which are z-index 0 */
+    z-index: 1;
+    /* Stay ABOVE .preloader-panels which are z-index 0 */
     opacity: 1;
 }
 
@@ -258,7 +260,8 @@ header.footer-glass {
     background: rgba(10, 10, 10, 0.25);
     backdrop-filter: blur(12px) saturate(220%) brightness(1.1);
     -webkit-backdrop-filter: blur(12px) saturate(220%) brightness(1.1);
-    border-bottom: none !important; /* Absolute clean transition */
+    border-bottom: none !important;
+    /* Absolute clean transition */
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
 }
 
@@ -372,7 +375,8 @@ header.footer-glass::before {
     justify-content: space-between;
     width: 80%;
     max-width: 1200px;
-    align-items: flex-end; /* Align right panel below links */
+    align-items: flex-end;
+    /* Align right panel below links */
 }
 
 .fullscreen-menu-left {
@@ -569,13 +573,15 @@ main {
 .dynamic-word-wrap {
     position: relative;
     display: inline-block;
-    vertical-align: top; /* Align with top of line */
+    vertical-align: top;
+    /* Align with top of line */
 }
 
 .dynamic-word {
     display: inline-block;
-    color: white; 
-    white-space: nowrap; /* Force 1 exact line to prevent splitting "el entretenimiento" */
+    color: white;
+    white-space: nowrap;
+    /* Force 1 exact line to prevent splitting "el entretenimiento" */
     font-weight: 800;
 }
 
@@ -609,20 +615,259 @@ main {
     opacity: 0.7;
 }
 
-/* Glassmorphism Helper & Scene Content Adjustments */
+.hero-play {
+    position: absolute;
+    right: 25%;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+}
+
+.play-btn {
+    width: 70px;
+    height: 70px;
+    background: #111;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: white;
+    cursor: none !important;
+    /* Strictly no hand pointer */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s;
+}
+
+.play-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Sidebar Social fixed at right - Centered vertically parallel with play button */
+.social-sidebar {
+    position: absolute;
+    right: 55px;
+    /* Moved back slightly left from original 40px */
+    top: 50%;
+    transform: translateY(-56%);
+    /* Lifted up perfectly to center visually with play button despite long vertical text */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    z-index: 2;
+}
+
+.social-sidebar a {
+    color: white;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: opacity 0.3s;
+}
+
+.social-sidebar a:hover {
+    opacity: 0.5;
+}
+
+.social-divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.social-sidebar .social-text {
+    writing-mode: vertical-lr;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--text-muted);
+}
+
+/* Floating widgets */
+.floating-btn {
+    position: absolute;
+    bottom: 40px;
+    width: 55px;
+    height: 55px;
+    background: #111;
+    /* Or pure black */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s;
+}
+
+.floating-btn:hover {
+    transform: scale(1.1);
+}
+
+.floating-btn img {
+    width: 28px;
+    filter: invert(1);
+}
+
+.floating-btn.whatsapp {
+    left: 40px;
+}
+
+.floating-btn.chat {
+    right: 40px;
+}
+
+/* --- Immersive Dependency Sections --- */
+#dependency-immersive-wrap {
+    position: relative;
+    height: 100vh;
+    /* Fixed: container needs height to show absolute children */
+    background-color: #000;
+    overflow: hidden;
+}
+
+.dependency-scene {
+    position: absolute;
+    /* Fixed: MUST be absolute for stacking transitions */
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
+}
+
+.dependency-ui {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 60px 80px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s, visibility 0.5s;
+    --accent: #ffffff;
+}
+
+body.footer-active .dependency-ui {
+    display: none !important;
+}
+
+.dependency-ui.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.scene-number {
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    /* Now dynamic */
+    letter-spacing: -0.02em;
+    transition: color 0.4s ease;
+}
+
+.scene-indicator .num {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: white;
+}
+
+#current-scene {
+    color: var(--text-muted);
+}
+
+.scroll-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.scroll-indicator .line {
+    width: 1px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.scroll-indicator .dots {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dot {
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.dot.active {
+    background: white;
+    transform: scale(1.5);
+}
+
+.scene-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.scene-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.3;
+    filter: grayscale(100%);
+    transition: opacity 0.8s ease, filter 0.8s ease;
+}
+
+.dependency-scene.active .scene-bg img {
+    opacity: 0.5;
+    filter: grayscale(0%);
+}
+
+.ambient-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60vw;
+    height: 60vh;
+    background: var(--glow);
+    filter: blur(150px);
+    opacity: 0.15;
+    border-radius: 50%;
+    z-index: 2;
+    pointer-events: none;
+}
+
 .scene-content {
     position: relative;
     z-index: 10;
     text-align: center;
     max-width: 900px;
-    padding: 60px 50px; /* Increased padding for glass container */
-    
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid transparent;
-    border-image: linear-gradient(to bottom right, #43A047, transparent) 1;
-    border-radius: 4px; /* Subtle radius */
+    padding: 0 40px;
 }
 
 .scene-tag {
@@ -691,7 +936,8 @@ main {
     z-index: 100;
     padding: 120px 8% 40px;
     background-color: #000;
-    border-top: none; /* Seamless transition */
+    border-top: none;
+    /* Seamless transition */
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -764,14 +1010,8 @@ main {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 15px 20px;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid transparent;
-    border-image: linear-gradient(to bottom right, #43A047, transparent) 1;
-    border-radius: 4px;
-    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 8px;
 }
 
 .subscribe-box .bracket {
@@ -826,11 +1066,13 @@ main {
 }
 
 .newsletter-msg.success {
-    color: #43A047; /* Vanguard Digital Green / Success */
+    color: #43A047;
+    /* Vanguard Digital Green / Success */
 }
 
 .newsletter-msg.error {
-    color: #E53935; /* Vanguard Artist Red / Error */
+    color: #E53935;
+    /* Vanguard Artist Red / Error */
 }
 
 /* Specific colors for messages inside the red hamburger menu */
@@ -906,23 +1148,23 @@ body.loaded .hero-content .hero-tag {
 }
 
 body.loaded .hero-content h1 {
-    animation: slideRightText 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;      
+    animation: slideRightText 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     animation-delay: 0.3s;
 }
 
 body.loaded .hero-content .hero-link {
-    animation: slideRightText 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;      
+    animation: slideRightText 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     animation-delay: 0.4s;
 }
 
 body.loaded .hero-play {
-    animation: puddleReveal 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;    
+    animation: puddleReveal 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     animation-delay: 0.5s;
     /* Drops like water puddle */
 }
 
 body.loaded .social-sidebar {
-    animation: fadeInHeader 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;        
+    animation: fadeInHeader 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     animation-delay: 0.55s;
 }
 
@@ -1100,10 +1342,22 @@ body.modal-open #custom-cursor {
 }
 
 @media (max-width: 768px) {
+
     /* Preloader Mobile Tweaks */
-    .loader-logo { width: 140px; }
-    #enter-btn { padding: 12px 20px; font-size: 0.8rem; }
-    .loader-corner-info { display: none; } /* Hide extra stats so they don't block interaction on small screens */
+    .loader-logo {
+        width: 140px;
+    }
+
+    #enter-btn {
+        padding: 12px 20px;
+        font-size: 0.8rem;
+    }
+
+    .loader-corner-info {
+        display: none;
+    }
+
+    /* Hide extra stats so they don't block interaction on small screens */
 
     /* Hero Text Mobile */
     /* Ensure dynamic word fits perfectly on mobile like iPhone (390px) */
@@ -1135,9 +1389,9 @@ body.modal-open #custom-cursor {
 
     /* Dependency Scene Typographic Scaling */
     .dependency-scene h2 {
-        font-size: clamp(2.5rem, 10vw, 4rem); 
+        font-size: clamp(2.5rem, 10vw, 4rem);
     }
-    
+
     .dependency-scene p {
         font-size: 1rem;
         padding: 0 15px;
@@ -1207,7 +1461,12 @@ body.modal-open #custom-cursor {
         display: none !important;
     }
 
-    body, a, button, .play-btn, .menu-link, .floating-btn {
+    body,
+    a,
+    button,
+    .play-btn,
+    .menu-link,
+    .floating-btn {
         cursor: auto !important;
     }
 }
