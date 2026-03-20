@@ -1,0 +1,14 @@
+{
+  "name": "vanguardcompany.com.co",
+  "version": "1.0.0",
+  "description": "Premium Landing Bridge for Vanguard Company",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx -y live-server ."
+  },
+  "keywords": [
+    "vanguard"
+  ],
+  "author": "Vanguard Company SAS",
+  "license": "ISC"
+}
