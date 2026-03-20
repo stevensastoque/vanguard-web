@@ -40,6 +40,7 @@ export default async function handler(req, res) {
         email: email,
         firstName: firstName || '',
         source: 'Vanguard Website',
+        subscribed: false, // Forces Double Opt-in / Confirmation email if configured in Loops
       }),
     });
 
