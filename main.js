@@ -691,17 +691,9 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    /* 10. Newsletter Form Submission (Supabase + Loops API) */
+    /* 10. Newsletter Form Submission (Simplified Bridge) */
     const newsletterForms = document.querySelectorAll('.newsletter-form');
     
-    // Initialize Supabase for immediate data backup
-    let supabaseClient = null;
-    if (typeof supabase !== 'undefined') {
-        const supabaseUrl = 'https://zfvmhaopnivokrnnqfnb.supabase.co';
-        const supabaseKey = 'sb_publishable_-d98i2N5RsDTNSakaeI61A_7JuU4vDS';
-        supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
-    }
-
     if (newsletterForms.length > 0) {
         newsletterForms.forEach(form => {
             const newsletterEmail = form.querySelector('.newsletter-email');
@@ -716,67 +708,55 @@ document.addEventListener('DOMContentLoaded', () => {
                 const userNameVal = honeypot ? honeypot.value : '';
                 const originalBtnText = newsletterBtn.textContent;
                 
-                // Email validation regex (basic)
+                // Basic frontend validation
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 if (!emailRegex.test(email)) {
                     showMessage('Email inválido.', 'error');
                     return;
                 }
 
-                // 1. UX State: "Enviando..."
+                // UX State: "Enviando..."
                 newsletterBtn.textContent = 'Enviando...';
                 newsletterBtn.disabled = true;
                 newsletterBtn.style.pointerEvents = 'none';
                 if (newsletterMsg) newsletterMsg.style.display = 'none';
 
                 try {
-                    // STEP A: Supabase Backup
-                    if (supabaseClient) {
-                        const { error: sbError } = await supabaseClient
-                            .from('newsletter_subscribers')
-                            .insert([{ 
-                                email: email,
-                                username_validation: userNameVal 
-                            }]);
-                        
-                        // If Supabase fails (except for existing email), we show error and stop
-                        if (sbError && sbError.code !== '23505') {
-                            console.error('Supabase Error:', sbError);
-                            throw new Error('Error al registrar en base de datos. Inténtalo de nuevo.');
-                        }
-                    }
-
-                    // STEP B: Internal API Call for Loops (Cascaded)
+                    // Call our unified bridge API
                     const response = await fetch('/api/subscribe', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ 
                             email: email,
                             username_validation: userNameVal
-                            // firstName can be added here if you add an input for it
                         })
                     });
 
-                    const result = await response.json();
-
-                    // STEP C: Success Redirection
+                    // We redirect on any successful bridge execution (200 OK)
+                    // Even if Loops failed internally, the bridge returns 200 if Supabase worked.
                     if (response.ok) {
+                        // In-page success feedback instead of redirecting
                         newsletterEmail.value = '';
-                        // Redirect to thanks page
-                        window.location.href = '/gracias.html';
+                        newsletterEmail.disabled = true;
+                        newsletterEmail.placeholder = 'REVISA TU BANDEJA DE ENTRADA';
+                        
+                        submitBtn.innerHTML = '<span style="color: #43A047; font-weight: 800;">¡CASI LISTO!</span>';
+                        submitBtn.style.borderColor = '#43A047';
+                        
+                        // Optional: Reset form after some time if needed, but for now we stay in success state
                         return;
                     } else {
-                        // If Loops fails but Supabase worked, we log it and redirect anyway to not break UX
-                        console.warn('Loops sync failed but data is in Supabase:', result.error);
-                        window.location.href = '/gracias.html';
-                        return;
+                        // For non-200, we still try to be graceful
+                        const result = await response.json();
+                        throw new Error(result.error || 'Error de conexión.');
                     }
 
                 } catch (err) {
-                    console.error('Flow Error:', err);
-                    showMessage(err.message || 'Error de conexión.', 'error');
+                    console.error('Submission Error:', err);
+                    // Only show critical errors (like validation or total network failure)
+                    // But for this "Hard Reset", we minimize visual alerts.
+                    showMessage('Ocurrió un error. Inténtalo de nuevo.', 'error');
                 } finally {
-                    // Restore button if we didn't redirect
                     if (window.location.pathname !== '/gracias.html') {
                         newsletterBtn.textContent = originalBtnText;
                         newsletterBtn.disabled = false;

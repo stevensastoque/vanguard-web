@@ -150,7 +150,7 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', async () => {
+        document.addEventListener('DOMContentLoaded', () => {
             const title = document.getElementById('title');
             const statusMsg = document.getElementById('status-msg');
             const loader = document.getElementById('loader');
@@ -185,78 +185,21 @@
                 el.addEventListener('mouseenter', () => {
                     if (cursor) {
                         cursor.classList.add('active');
-                        cursor.style.backgroundColor = 'white';
                     }
                 });
                 el.addEventListener('mouseleave', () => {
                     if (cursor) {
                         cursor.classList.remove('active');
-                        cursor.style.backgroundColor = 'white';
                     }
                 });
             });
             // ---------------------------
 
-            // 1. Leer parámetro 'email' de la URL
-            const urlParams = new URLSearchParams(window.location.search);
-            const rawEmail = urlParams.get('email');
-
-            if (!rawEmail) {
-                loader.style.display = 'none';
-                title.textContent = 'Enlace Inválido';
-                statusMsg.textContent = 'La URL está incompleta o falta el parámetro de correo.';
-                backBtn.classList.add('show');
-                return;
-            }
-
-            const emailClean = decodeURIComponent(rawEmail).trim().toLowerCase();
-            console.log('Email limpio extraído de la URL:', emailClean);
-
-            // 2. Conectar a Supabase
-            const supabaseUrl = 'https://zfvmhaopnivokrnnqfnb.supabase.co';
-            const supabaseKey = 'sb_publishable_-d98i2N5RsDTNSakaeI61A_7JuU4vDS';
-            const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey, {
-                auth: { persistSession: false }
-            });
-
-            try {
-                // IMPORTANTE: Requiere que la tabla tenga una Policy de UPDATE para anon/public
-                console.log('Buscando en Supabase por:', emailClean.toLowerCase().trim());
-
-                const { data, error } = await supabaseClient
-                    .from('newsletter_subscribers')
-                    .update({ verified: true })
-                    .eq('email', emailClean.toLowerCase().trim())
-                    .select(); // Requerido para ver qué filas devolvió o afectó
-
-                console.log('Respuesta de Supabase Update:', { data, error });
-
-                loader.style.display = 'none';
-
-                if (error) {
-                    console.error('Supabase Error Object Completo:', error);
-                    throw error;
-                }
-
-                // Si la data viene vacía (ej. sin permisos RLS o email no coincide)
-                if (data && data.length === 0) {
-                    console.warn(`Alerta: No se actualizó ninguna fila. Verifica que el email "${emailClean}" exista en la base o que la Policy de UPDATE de RLS permita esta acción.`);
-                }
-
-                // 3. Éxito
-                title.textContent = 'Suscripción Confirmada';
-                statusMsg.textContent = 'Bienvenido a la vanguardia.';
-                statusMsg.style.color = '#43A047'; // Digital Green
-
-            } catch (err) {
-                loader.style.display = 'none';
-                console.error('Error durante la verificación:', err);
-                title.textContent = 'Hubo un problema';
-                statusMsg.textContent = 'No pudimos confirmar tu suscripción. Inténtalo de nuevo.';
-                statusMsg.style.color = '#E53935'; // Artist Red
-            }
-
-            // Mostrar el botón en ambos casos (éxito o error)
+            // Simple Success State (This page is only reached after confirmation)
+            loader.style.display = 'none';
+            title.textContent = '¡Bienvenido!';
+            statusMsg.textContent = 'Tu suscripción ha sido confirmada con éxito.';
+            statusMsg.style.color = '#43A047'; // Digital Green
             backBtn.classList.add('show');
         });
     </script>

@@ -9,6 +9,9 @@
   "keywords": [
     "vanguard"
   ],
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  },
   "author": "Vanguard Company SAS",
   "license": "ISC"
 }
