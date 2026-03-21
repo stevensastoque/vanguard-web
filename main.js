@@ -1,23 +1,3 @@
-window.onTurnstileLoad = function () {
-    const siteKey = "0x4AAAAAACt5N_cug2gEwz0b";
-    
-    // Render the menu widget
-    if (document.getElementById('turnstile-menu')) {
-        turnstile.render('#turnstile-menu', {
-            sitekey: siteKey,
-            size: 'invisible'
-        });
-    }
-    
-    // Render the footer widget
-    if (document.getElementById('turnstile-footer')) {
-        turnstile.render('#turnstile-footer', {
-            sitekey: siteKey,
-            size: 'invisible'
-        });
-    }
-};
-
 // Force scroll to top on page load
 if ('scrollRestoration' in history) {
     history.scrollRestoration = 'manual';

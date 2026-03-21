@@ -29,6 +29,17 @@
     <script defer src="https://cloud.umami.is/script.js"
         data-website-id="1538f952-1f9f-43f3-9bad-6e8d600c832d"></script>
     <!-- Cloudflare Turnstile (Explicit Rendering) -->
+    <script>
+        window.onTurnstileLoad = function () {
+            const siteKey = "0x4AAAAAACt5N_cug2gEwz0b";
+            if (document.getElementById('turnstile-menu')) {
+                turnstile.render('#turnstile-menu', { sitekey: siteKey, size: 'invisible' });
+            }
+            if (document.getElementById('turnstile-footer')) {
+                turnstile.render('#turnstile-footer', { sitekey: siteKey, size: 'invisible' });
+            }
+        };
+    </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
 </head>
 
