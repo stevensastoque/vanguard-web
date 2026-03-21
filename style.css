@@ -238,7 +238,7 @@ header {
     position: fixed;
     top: 0;
     width: 100%;
-    padding: 30px 80px;
+    padding: 30px 40px; /* Aligned with WhatsApp left margin (40px) */
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -250,13 +250,11 @@ header {
 }
 
 header.scrolled {
-    padding: 30px 80px;
-    /* Maintain original size to avoid clipping the logo */
+    padding: 30px 40px;
 }
 
-/* Specific iOS 26 Liquid Glass Lens Effect - Active only on footer */
 header.footer-glass {
-    padding: 30px 80px;
+    padding: 30px 40px;
     background: rgba(10, 10, 10, 0.25);
     backdrop-filter: blur(12px) saturate(220%) brightness(1.1);
     -webkit-backdrop-filter: blur(12px) saturate(220%) brightness(1.1);
@@ -744,21 +742,7 @@ main {
 }
 
 .dependency-ui {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
-    pointer-events: none;
-    z-index: 10;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    padding: 60px 80px;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.5s, visibility 0.5s;
-    --accent: #ffffff;
+    display: none !important;
 }
 
 body.footer-active .dependency-ui {
@@ -778,6 +762,7 @@ body.footer-active .dependency-ui {
     /* Now dynamic */
     letter-spacing: -0.02em;
     transition: color 0.4s ease;
+    text-align: right;
 }
 
 .scene-indicator .num {
@@ -1479,3 +1464,130 @@ body.modal-open #custom-cursor {
         cursor: auto !important;
     }
 }
+
+/* WhatsApp Floating Button */
+.whatsapp-float {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    bottom: 40px;
+    left: 40px;
+    background-color: #ffffff;
+    border-radius: 50px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    z-index: 1000;
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(20px);
+    cursor: pointer; /* Mandatory now that we use it as a trigger div */
+}
+
+body.footer-active .whatsapp-float,
+body.menu-open .whatsapp-float {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.whatsapp-float:hover {
+    transform: scale(1.1) translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    background-color: #ffffff;
+}
+
+.whatsapp-float:hover img {
+    transform: rotate(8deg) scale(1.05); /* Invite to click animation */
+    filter: brightness(0);
+}
+
+.whatsapp-float img {
+    width: 32px;
+    height: 32px;
+    filter: brightness(0);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* WhatsApp Chat Bubble Tooltip (Borderless Solid White Design) */
+.whatsapp-tooltip {
+    position: absolute;
+    bottom: 85px;
+    left: 20px;
+    background: #FFFFFF; /* COLOR BLANCO puro, como solicitado */
+    color: #000000;
+    padding: 12px 20px;
+    border-radius: 18px 18px 18px 0; /* Forma de burbuja */
+    font-size: 0.95rem; /* Ligeramente más grande según la imagen */
+    font-family: 'Inter', sans-serif;
+    font-weight: 500; /* Peso normal/medio */
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(0.9);
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12); /* Sombra suave para dar relieve SIN usar bordes */
+    z-index: 1001;
+    border: none; /* SIN BORDES */
+}
+
+/* Chat Bubble Tail (Solid White, No Borders) */
+.whatsapp-tooltip::before {
+    content: '';
+    position: absolute;
+    bottom: 0; 
+    left: -14px; /* Un píxel extra para que encaje perfectamente y no quede línea divisoria */
+    width: 15px;
+    height: 18px;
+    background: #FFFFFF;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%); /* Triángulo apuntando abajo a la izquierda */
+}
+
+.whatsapp-float:hover .whatsapp-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+@media (max-width: 768px) {
+    header, header.scrolled, header.footer-glass {
+        padding: 20px 20px;
+    }
+    .whatsapp-float {
+        width: 50px;
+        height: 50px;
+        bottom: 20px;
+        left: 20px;
+    }
+    .whatsapp-float img {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+
+.whatsapp-float img {
+    width: 35px;
+    height: 35px;
+}
+
+@media (max-width: 768px) {
+    .whatsapp-float {
+        width: 50px;
+        height: 50px;
+        bottom: 20px;
+        left: 20px;
+    }
+    .whatsapp-float img {
+        width: 30px;
+        height: 30px;
+    }
+}

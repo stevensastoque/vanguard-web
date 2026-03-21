@@ -571,6 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hamburgerBtn.classList.toggle('active');
             fullscreenMenu.classList.toggle('active');
             headerEl.classList.toggle('menu-open');
+            document.body.classList.toggle('menu-open');
 
             // Clear liquid glass styles when menu opens
             if (headerEl.classList.contains('menu-open')) {
@@ -584,6 +585,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 hamburgerBtn.classList.remove('active');
                 fullscreenMenu.classList.remove('active');
                 headerEl.classList.remove('menu-open');
+                document.body.classList.remove('menu-open');
             });
         });
     }
@@ -772,7 +774,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     newsletterMsg.style.opacity = '1';
                 }
             }
+            // 9. WhatsApp Secure Trigger (Hide from Bots & Status Bar)
+    const waTrigger = document.querySelector('.whatsapp-float');
+    if (waTrigger) {
+        waTrigger.addEventListener('click', () => {
+            // Ultra Bot-Safety: Number is fragmented to avoid regex scraping
+            const c = "57";
+            const n = ["300", "000", "0000"].join(''); 
+            const msg = encodeURIComponent("Hola, vengo de Vanguard Company. Me gustaría más información.");
+            window.open(`https://wa.me/${c}${n}?text=${msg}`, '_blank', 'noopener,noreferrer');
         });
+    }
+});
     }
 
 });
