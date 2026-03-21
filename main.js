@@ -722,12 +722,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (newsletterMsg) newsletterMsg.style.display = 'none';
 
                 try {
+                    const turnstileResponse = form.querySelector('[name="cf-turnstile-response"]')?.value;
+
                     const response = await fetch('/api/subscribe', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ 
                             email: email,
-                            username_validation: userNameVal
+                            username_validation: userNameVal,
+                            turnstileToken: turnstileResponse
                         })
                     });
 
