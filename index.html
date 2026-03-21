@@ -28,8 +28,8 @@
     <!-- Umami Analytics -->
     <script defer src="https://cloud.umami.is/script.js"
         data-website-id="1538f952-1f9f-43f3-9bad-6e8d600c832d"></script>
-    <!-- Cloudflare Turnstile -->
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <!-- Cloudflare Turnstile (Explicit Rendering) -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
 </head>
 
 <body class="preloading">
@@ -114,7 +114,7 @@
                         <button type="submit" class="newsletter-btn">UNIRSE</button>
                         <span class="bracket">]</span>
                         <!-- Invisible Turnstile -->
-                        <div class="cf-turnstile" data-sitekey="0x4AAAAAACt5N_cug2gEwz0b" data-size="invisible"></div>
+                        <div id="turnstile-menu" class="cf-turnstile" data-sitekey="0x4AAAAAACt5N_cug2gEwz0b" data-size="invisible"></div>
                     </form>
                     <p class="newsletter-msg"
                         style="display: none; font-size: 0.65rem; margin-top: 15px; font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; text-align: left;">
@@ -289,7 +289,7 @@
                         <button type="submit" id="newsletter-btn" class="newsletter-btn">UNIRSE</button>
                         <span class="bracket">]</span>
                         <!-- Invisible Turnstile -->
-                        <div class="cf-turnstile" data-sitekey="0x4AAAAAACt5N_cug2gEwz0b" data-size="invisible"></div>
+                        <div id="turnstile-footer" class="cf-turnstile" data-sitekey="0x4AAAAAACt5N_cug2gEwz0b" data-size="invisible"></div>
                     </form>
                     <p id="newsletter-msg" class="newsletter-msg"
                         style="display: none; font-size: 0.65rem; margin-top: 15px; font-family: var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase;">
