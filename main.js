@@ -244,6 +244,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     preloader.classList.add('hidden');
                     document.body.classList.remove('preloading');
                     document.body.classList.add('loaded');
+                    
+                    // Reset position and unlock smooth scrolling
+                    window.scrollTo(0, 0);
+                    if (typeof lenis !== 'undefined') lenis.start();
 
                     // Iniciar la rotación del H1 exactamente al revelar la página
                     if (window.startHeadlineRotation) window.startHeadlineRotation();
@@ -261,6 +265,12 @@ document.addEventListener('DOMContentLoaded', () => {
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smooth: true,
     });
+
+    // Stop scrolling immediately if the preloader is on screen
+    if (document.body.classList.contains('preloading')) {
+        window.scrollTo(0, 0);
+        lenis.stop();
+    }
 
     function raf(time) {
         lenis.raf(time);
@@ -295,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('mousemove', (e) => {
         mouseX = e.clientX;
         mouseY = e.clientY;
-    });
+    }, { capture: true });
 
     function animateCursor() {
         const easing = 0.45;
@@ -308,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
     animateCursor();
 
     /* 3. Interactive Cursor Feedback */
-    const interactiveElements = document.querySelectorAll('.dependency-scene, a, .logo, .hamburger-menu, .play-btn');
+    const interactiveElements = document.querySelectorAll('.dependency-scene, a, .logo, .hamburger-menu, .play-btn, .close-modal');
     interactiveElements.forEach(el => {
         el.addEventListener('mouseenter', () => {
             cursor.classList.add('active');
@@ -392,16 +402,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const elements = scene.querySelectorAll('h2, p, .scene-tag');
         const pos = i;
 
-        tl.to(scene, { 
-            opacity: 1, 
+        tl.to(scene, {
+            opacity: 1,
             duration: 0.4,
             onStart: () => scene.classList.add('active'),
             onReverseComplete: () => scene.classList.remove('active')
-        }, pos - 0.2); 
+        }, pos - 0.2);
 
-        tl.to('.dependency-ui', { 
-            '--accent': scene.getAttribute('data-color'), 
-            duration: 0.2 
+        tl.to('.dependency-ui', {
+            '--accent': scene.getAttribute('data-color'),
+            duration: 0.2
         }, pos - 0.1);
 
         tl.to(elements, {
@@ -433,13 +443,25 @@ document.addEventListener('DOMContentLoaded', () => {
     // Toggle body class for footer UI suppression & Hide background
     ScrollTrigger.create({
         trigger: "#main-footer",
-        start: "top bottom", 
+        start: "top bottom",
         onEnter: () => document.body.classList.add('footer-active'),
         onLeaveBack: () => document.body.classList.remove('footer-active'),
         onRefresh: (self) => {
             if (self.isActive) document.body.classList.add('footer-active');
         }
     });
+
+    // Dedicated trigger for WhatsApp button appearance (later than general footer)
+    ScrollTrigger.create({
+        trigger: ".footer-logo-wrap",
+        start: "top bottom",
+        onEnter: () => document.body.classList.add('whatsapp-visible'),
+        onLeaveBack: () => document.body.classList.remove('whatsapp-visible'),
+        onRefresh: (self) => {
+            if (self.isActive) document.body.classList.add('whatsapp-visible');
+        }
+    });
+
 
     /* 5. Main Scroll Handler – Parallax, Hero Fade, Header Logic */
     const hero = document.querySelector('.red-hero');
@@ -490,10 +512,22 @@ document.addEventListener('DOMContentLoaded', () => {
             const footerRevealHeight = 350;
             const footerRevealStart = totalHeight - vh - footerRevealHeight;
 
-            // Check if menu is open - if so, never apply liquid glass
+            // Check if menu is open - if so, ensure it's ALWAYS visible
             const menuOpen = headerEl.classList.contains('menu-open');
 
-            if (scrollY > footerRevealStart) {
+            if (menuOpen) {
+                if (headerCenter) {
+                    headerCenter.style.opacity = '1';
+                    headerCenter.style.transform = 'translateX(-50%) translateY(0)';
+                    headerCenter.style.pointerEvents = 'auto';
+                }
+                if (headerRight) {
+                    headerRight.style.opacity = '1';
+                    headerRight.style.transform = 'translateY(0)';
+                    headerRight.style.pointerEvents = 'auto';
+                }
+                // No need to return here, let it run or just wrap the rest in else
+            } else if (scrollY > footerRevealStart) {
                 // Unified Gradual Reveal (Liquid Glass + Content)
                 const revealProgress = Math.max(0, Math.min(1, (scrollY - footerRevealStart) / (footerRevealHeight - 100)));
 
@@ -572,20 +606,29 @@ document.addEventListener('DOMContentLoaded', () => {
             fullscreenMenu.classList.toggle('active');
             headerEl.classList.toggle('menu-open');
             document.body.classList.toggle('menu-open');
-
-            // Clear liquid glass styles when menu opens
-            if (headerEl.classList.contains('menu-open')) {
+            
+            // Pausar/Reanudar scroll
+            if (document.body.classList.contains('menu-open')) {
+                lenis.stop();
                 header.style.background = 'transparent';
                 header.style.backdropFilter = 'none';
                 header.style.webkitBackdropFilter = 'none';
+            } else {
+                lenis.start();
             }
+            
+            // Force a scroll logic update to prevent "stuck" states
+            if (typeof processScroll === 'function') processScroll();
         });
+
         menuLinks.forEach(link => {
             link.addEventListener('click', () => {
                 hamburgerBtn.classList.remove('active');
                 fullscreenMenu.classList.remove('active');
                 headerEl.classList.remove('menu-open');
                 document.body.classList.remove('menu-open');
+                lenis.start();
+                if (typeof processScroll === 'function') processScroll();
             });
         });
     }
@@ -607,11 +650,33 @@ document.addEventListener('DOMContentLoaded', () => {
         videoModal.addEventListener('click', (e) => {
             if (e.target === videoModal) closeVideoModal();
         });
+
+        // Detection for Cursor entering/leaving the Video Frame
+        const videoWrap = document.querySelector('.video-wrapper');
+        if (videoWrap) {
+            videoWrap.addEventListener('mouseenter', () => {
+                const cursor = document.getElementById('custom-cursor');
+                if (cursor) cursor.style.opacity = '0';
+            });
+            videoWrap.addEventListener('mouseleave', () => {
+                const cursor = document.getElementById('custom-cursor');
+                if (cursor) cursor.style.opacity = '';
+            });
+        }
     }
 
     function closeVideoModal() {
         videoModal.classList.remove('show');
         document.body.classList.remove('modal-open');
+        
+        // Reset custom cursor if it got stuck in active/text state
+        const cursor = document.getElementById('custom-cursor');
+        if (cursor) {
+            cursor.classList.remove('active');
+            cursor.classList.remove('text-input-active');
+            cursor.style.opacity = '';
+        }
+        
         setTimeout(() => { youtubePlayer.src = ""; }, 500);
     }
 
@@ -695,7 +760,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* 10. Newsletter Form Submission (Simplified Bridge) */
     const newsletterForms = document.querySelectorAll('.newsletter-form');
-    
+
     if (newsletterForms.length > 0) {
         newsletterForms.forEach(form => {
             const newsletterEmail = form.querySelector('.newsletter-email');
@@ -705,11 +770,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                
+
                 const email = newsletterEmail.value.trim().toLowerCase();
                 const userNameVal = honeypot ? honeypot.value : '';
                 const originalBtnText = newsletterBtn.textContent;
-                
+
                 // Basic frontend validation
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 if (!emailRegex.test(email)) {
@@ -729,7 +794,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const response = await fetch('/api/subscribe', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ 
+                        body: JSON.stringify({
                             email: email,
                             username_validation: userNameVal,
                             turnstileToken: turnstileResponse
@@ -741,13 +806,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         newsletterEmail.value = '';
                         newsletterEmail.disabled = true;
                         newsletterEmail.placeholder = 'REVISA TU BANDEJA DE ENTRADA';
-                        
+
                         // Descriptive Success Message
                         showMessage('¡YA CASI ESTÁS! REVISA TU CORREO PARA CONFIRMAR.', 'success');
-                        
+
                         newsletterBtn.innerHTML = '<span class="status-success">¡ENVIADO!</span>';
                         newsletterBtn.style.borderColor = 'currentColor';
-                        
+
                         return;
                     } else {
                         const result = await response.json();
@@ -762,6 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         newsletterBtn.textContent = originalBtnText;
                         newsletterBtn.disabled = false;
                         newsletterBtn.style.pointerEvents = 'auto';
+                        newsletterBtn.style.borderColor = 'currentColor';
                     }
                 }
             });
@@ -774,18 +840,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     newsletterMsg.style.opacity = '1';
                 }
             }
-            // 9. WhatsApp Secure Trigger (Hide from Bots & Status Bar)
+        });
+    }
+
+    // 9. WhatsApp Secure Trigger (Hide from Bots & Status Bar)
     const waTrigger = document.querySelector('.whatsapp-float');
     if (waTrigger) {
         waTrigger.addEventListener('click', () => {
             // Ultra Bot-Safety: Number is fragmented to avoid regex scraping
             const c = "57";
-            const n = ["300", "000", "0000"].join(''); 
+            const n = ["300", "000", "0000"].join('');
             const msg = encodeURIComponent("Hola, vengo de Vanguard Company. Me gustaría más información.");
             window.open(`https://wa.me/${c}${n}?text=${msg}`, '_blank', 'noopener,noreferrer');
         });
     }
-});
-    }
 
+    // 10. YouTube Video ESC Logic
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && videoModal && videoModal.classList.contains('show')) {
+            // Re-using the local function already defined in DOMContentLoaded
+            if (typeof closeVideoModal === 'function') {
+                closeVideoModal();
+            } else {
+                // Failsafe closure
+                videoModal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                const cursor = document.getElementById('custom-cursor');
+                if (cursor) cursor.classList.remove('active');
+                const player = document.getElementById('youtube-player');
+                if (player) setTimeout(() => { player.src = ""; }, 500);
+            }
+        }
+    });
 });

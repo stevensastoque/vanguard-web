@@ -208,8 +208,9 @@ body.preloading {
 
 #custom-cursor.active {
     transform: translate(-50%, -50%) scale(4);
-    opacity: 0.6;
+    opacity: 0.5;
 }
+
 
 #custom-cursor.text-input-active {
     width: 2px !important;
@@ -238,7 +239,8 @@ header {
     position: fixed;
     top: 0;
     width: 100%;
-    padding: 30px 40px; /* Aligned with WhatsApp left margin (40px) */
+    padding: 30px 40px;
+    /* Aligned with WhatsApp left margin (40px) */
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -297,10 +299,16 @@ header.footer-glass::before {
 
 #header-logo {
     height: 52px;
-    /* Enlarge 15% from original 45px */
     width: auto;
     transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+body.menu-open .header-center {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+
 
 .header-right {
     min-width: 60px;
@@ -373,7 +381,8 @@ header.footer-glass::before {
     justify-content: space-between;
     width: 90%;
     max-width: 1400px;
-    align-items: center; /* Centered layout feels more premium */
+    align-items: center;
+    /* Centered layout feels more premium */
 }
 
 .fullscreen-menu-left {
@@ -1050,22 +1059,26 @@ body.footer-active .dependency-ui {
 }
 
 .newsletter-msg.success {
-    color: #43A047; /* Vanguard Digital Green / Success */
+    color: #43A047;
+    /* Vanguard Digital Green / Success */
     font-weight: 600;
 }
 
 .newsletter-msg.error {
-    color: #E53935; /* Vanguard Artist Red / Error */
+    color: #E53935;
+    /* Vanguard Artist Red / Error */
     font-weight: 600;
 }
 
 /* Specific colors for messages inside the red hamburger menu */
 .fullscreen-menu .newsletter-msg.success {
-    color: #ffffff; /* White Success on Red background */
+    color: #ffffff;
+    /* White Success on Red background */
 }
 
 .fullscreen-menu .newsletter-msg.error {
-    color: #000000; /* Pure Black for contrast on Red background */
+    color: #000000;
+    /* Pure Black for contrast on Red background */
     font-weight: 800;
 }
 
@@ -1267,17 +1280,27 @@ body.loaded .social-sidebar {
     position: absolute;
     top: -40px;
     right: -40px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: white;
-    font-size: 40px;
+    font-size: 44px;
     font-weight: 300;
     line-height: 1;
     cursor: none !important;
-    transition: color 0.3s;
+    transform-origin: center;
+    transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+
 .close-modal:hover {
-    color: var(--accent);
+    color: #cc1f1a;
+    transform: rotate(90deg) scale(1.1);
 }
+
+
 
 /* Responsive iFrame Wrapper (16:9 Aspect Ratio) */
 .video-wrapper {
@@ -1307,11 +1330,7 @@ body.loaded .social-sidebar {
     /* Do NOT set cursor: none here, the internal youtube document has its own */
 }
 
-/* But when the modal is open, let's keep the custom cursor hidden 
-   so it doesn't clash with YouTube's internal player cursor */
-body.modal-open #custom-cursor {
-    display: none !important;
-}
+
 
 /* Responsive Overrides */
 @media (max-width: 1024px) {
@@ -1475,7 +1494,7 @@ body.modal-open #custom-cursor {
     background-color: #ffffff;
     border-radius: 50px;
     text-align: center;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     z-index: 1000;
     transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
@@ -1486,10 +1505,11 @@ body.modal-open #custom-cursor {
     visibility: hidden;
     pointer-events: none;
     transform: translateY(20px);
-    cursor: pointer; /* Mandatory now that we use it as a trigger div */
+    cursor: pointer;
+    /* Mandatory now that we use it as a trigger div */
 }
 
-body.footer-active .whatsapp-float,
+body.whatsapp-visible .whatsapp-float,
 body.menu-open .whatsapp-float {
     opacity: 1;
     visibility: visible;
@@ -1499,12 +1519,13 @@ body.menu-open .whatsapp-float {
 
 .whatsapp-float:hover {
     transform: scale(1.1) translateY(-5px);
-    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
     background-color: #ffffff;
 }
 
 .whatsapp-float:hover img {
-    transform: rotate(8deg) scale(1.05); /* Invite to click animation */
+    transform: rotate(8deg) scale(1.05);
+    /* Invite to click animation */
     filter: brightness(0);
 }
 
@@ -1520,13 +1541,17 @@ body.menu-open .whatsapp-float {
     position: absolute;
     bottom: 85px;
     left: 20px;
-    background: #FFFFFF; /* COLOR BLANCO puro, como solicitado */
+    background: #FFFFFF;
+    /* COLOR BLANCO puro, como solicitado */
     color: #000000;
     padding: 12px 20px;
-    border-radius: 18px 18px 18px 0; /* Forma de burbuja */
-    font-size: 0.95rem; /* Ligeramente más grande según la imagen */
+    border-radius: 18px 18px 18px 0;
+    /* Forma de burbuja */
+    font-size: 0.95rem;
+    /* Ligeramente más grande según la imagen */
     font-family: 'Inter', sans-serif;
-    font-weight: 500; /* Peso normal/medio */
+    font-weight: 500;
+    /* Peso normal/medio */
     line-height: 1.2;
     white-space: nowrap;
     opacity: 0;
@@ -1534,21 +1559,25 @@ body.menu-open .whatsapp-float {
     transform: translateY(10px) scale(0.9);
     transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12); /* Sombra suave para dar relieve SIN usar bordes */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    /* Sombra suave para dar relieve SIN usar bordes */
     z-index: 1001;
-    border: none; /* SIN BORDES */
+    border: none;
+    /* SIN BORDES */
 }
 
 /* Chat Bubble Tail (Solid White, No Borders) */
 .whatsapp-tooltip::before {
     content: '';
     position: absolute;
-    bottom: 0; 
-    left: -14px; /* Un píxel extra para que encaje perfectamente y no quede línea divisoria */
+    bottom: 0;
+    left: -14px;
+    /* Un píxel extra para que encaje perfectamente y no quede línea divisoria */
     width: 15px;
     height: 18px;
     background: #FFFFFF;
-    clip-path: polygon(100% 0, 100% 100%, 0 100%); /* Triángulo apuntando abajo a la izquierda */
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    /* Triángulo apuntando abajo a la izquierda */
 }
 
 .whatsapp-float:hover .whatsapp-tooltip {
@@ -1558,15 +1587,20 @@ body.menu-open .whatsapp-float {
 }
 
 @media (max-width: 768px) {
-    header, header.scrolled, header.footer-glass {
+
+    header,
+    header.scrolled,
+    header.footer-glass {
         padding: 20px 20px;
     }
+
     .whatsapp-float {
         width: 50px;
         height: 50px;
         bottom: 20px;
         left: 20px;
     }
+
     .whatsapp-float img {
         width: 30px;
         height: 30px;
@@ -1586,8 +1620,9 @@ body.menu-open .whatsapp-float {
         bottom: 20px;
         left: 20px;
     }
+
     .whatsapp-float img {
         width: 30px;
         height: 30px;
     }
-}
+}
