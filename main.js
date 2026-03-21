@@ -244,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     preloader.classList.add('hidden');
                     document.body.classList.remove('preloading');
                     document.body.classList.add('loaded');
-                    
+
                     // Reset position and unlock smooth scrolling
                     window.scrollTo(0, 0);
                     if (typeof lenis !== 'undefined') lenis.start();
@@ -606,7 +606,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fullscreenMenu.classList.toggle('active');
             headerEl.classList.toggle('menu-open');
             document.body.classList.toggle('menu-open');
-            
+
             // Pausar/Reanudar scroll
             if (document.body.classList.contains('menu-open')) {
                 lenis.stop();
@@ -616,7 +616,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 lenis.start();
             }
-            
+
             // Force a scroll logic update to prevent "stuck" states
             if (typeof processScroll === 'function') processScroll();
         });
@@ -668,7 +668,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeVideoModal() {
         videoModal.classList.remove('show');
         document.body.classList.remove('modal-open');
-        
+
         // Reset custom cursor if it got stuck in active/text state
         const cursor = document.getElementById('custom-cursor');
         if (cursor) {
@@ -676,7 +676,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cursor.classList.remove('text-input-active');
             cursor.style.opacity = '';
         }
-        
+
         setTimeout(() => { youtubePlayer.src = ""; }, 500);
     }
 
