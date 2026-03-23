@@ -1,0 +1,9 @@
+{
+  "name": "Vanguard_Auth_UI",
+  "role": "Frontend",
+  "skills": [
+    "build_success_route",
+    "apply_gsap_entrance"
+  ],
+  "description": "Encargado de construir la interfaz de bienvenida post-confirmación."
+}

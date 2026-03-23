@@ -1,0 +1,9 @@
+{
+  "name": "Vanguard_Visual_Agent",
+  "role": "Frontend",
+  "skills": [
+    "build_antigravity_template",
+    "inject_gsap_transitions"
+  ],
+  "description": "Se encarga de la estética \"Antigravity\". Inyecta Next.js 15, Tailwind CSS, shadcn/ui y GSAP."
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Vanguard_Master_Orchestrator",
+  "role": "Tech Lead",
+  "skills": [
+    "generate_architecture_plan",
+    "validate_requirements"
+  ],
+  "description": "Se ejecuta en tu entorno de Gemini Pro. Tú le pasas las instrucciones y él genera los esquemas y delega tareas."
+}
