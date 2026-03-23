@@ -3,7 +3,8 @@
   "role": "Backend",
   "skills": [
     "setup_supabase_client",
-    "track_umami_event"
+    "track_umami_event",
+    "manage_email_templates"
   ],
   "description": "Conecta de forma segura tu base de datos Supabase y configura los eventos de analítica en Umami."
 }
