@@ -63,7 +63,7 @@ export default async function handler(req, res) {
       email,
       password: Math.random().toString(36).slice(-12) + 'V1!',
       options: {
-        emailRedirectTo: 'https://vanguardcompany.com.co/gracias.html',
+        emailRedirectTo: 'https://vanguardcompany.com.co/gracias',
       }
     });
 
