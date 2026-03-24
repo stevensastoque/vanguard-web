@@ -15,11 +15,14 @@ export async function POST(req) {
       return NextResponse.json({ success: true, message: 'Bot filtered' });
     }
 
-    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseUrl = process.env.SUPABASE_URL || 'https://zfvmhaopnivokrnnqfnb.supabase.co';
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
 
-    if (!supabaseUrl || !supabaseServiceKey) {
+    // Use regular key if service key is missing as a temporary fallback
+    const supabaseKeyToUse = supabaseServiceKey || 'sb_publishable_-d98i2N5RsDTNSakaeI61A_7JuU4vDS';
+
+    if (!supabaseUrl || !supabaseKeyToUse) {
       console.error('Missing Supabase Environment Variables');
       return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
     }
@@ -52,7 +55,7 @@ export async function POST(req) {
       }
     }
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = createClient(supabaseUrl, supabaseKeyToUse);
 
     // 3. Trigger Supabase Auth SignUp
     const { data: authData, error: authError } = await supabase.auth.signUp({

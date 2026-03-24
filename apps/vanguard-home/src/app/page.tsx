@@ -33,8 +33,36 @@ export default function Home() {
   // 0. Cloudflare Turnstile Setup
   useEffect(() => {
     let isMounted = true;
+    
+    const renderTurnstile = () => {
+      if (!isMounted || !turnstileVisible || !(window as any).turnstile) return;
+      
+      const containerIds = ['turnstile-widget-container', 'turnstile-widget-container-menu'];
+      
+      containerIds.forEach(id => {
+        const container = document.getElementById(id);
+        if (container && container.children.length === 0) {
+          try {
+            const id_widget = (window as any).turnstile.render(container, {
+              sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
+              callback: (token: string) => setTurnstileToken(token),
+              theme: 'dark'
+            });
+            console.log(`Turnstile rendered in ${id} with ID ${id_widget}`);
+          } catch (e) {
+            console.error(`Turnstile error in ${id}:`, e);
+          }
+        }
+      });
+    };
 
-    // Define the global callback for Turnstile
+    // Callback for when script is loaded
+    (window as any).onloadTurnstileCallback = () => {
+      console.log("Turnstile: Script loaded, attempting render...");
+      renderTurnstile();
+    };
+
+    // Define the global callback for Turnstile success
     (window as any).onTurnstileSuccess = (token: string) => {
       if (isMounted) {
         console.log("Turnstile: Token received");
