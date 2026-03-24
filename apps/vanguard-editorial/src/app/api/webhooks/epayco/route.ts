@@ -75,7 +75,7 @@ export async function POST(req: Request) {
       .update({ 
          status: nextStatus, 
          // Opcionalmente guardar el x_ref_payco devuelto para futura auditoría
-         wompi_reference: parsed.x_ref_payco, 
+         gateway_reference: parsed.x_ref_payco, 
          updated_at: new Date().toISOString() 
       })
       .eq('product_id', parsed.x_extra1)

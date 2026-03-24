@@ -35,7 +35,7 @@ export async function generateEpaycoCheckoutData(paramsRaw: z.infer<typeof Epayc
     if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
       const { error: ledgerError } = await supabase.from('vanguard_sales_ledger').insert({
         gateway: 'epayco',
-        wompi_reference: invoiceReference, // reusing the same column name to avoid schema changes
+        gateway_reference: invoiceReference,
         customer_email: parsed.customerEmail,
         product_id: parsed.productId,
         amount: dbPriceCop,
