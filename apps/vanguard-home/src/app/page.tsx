@@ -205,12 +205,7 @@ export default function Home() {
       gsap.to(".loader-corner-info.br", { x: 100, y: 100, opacity: 0, duration: 0.6, ease: "expo.in" });
 
       const panels = document.querySelectorAll('.preloader-panel');
-      gsap.to(panels, {
-        yPercent: (i) => i % 2 === 0 ? -100 : 100,
-        duration: 0.7,
-        ease: "expo.inOut",
-        stagger: 0.03,
-        delay: 0.1,
+      const exitTl = gsap.timeline({
         onComplete: () => {
           preloader.classList.add('hidden');
           document.body.classList.remove('preloading');
@@ -218,6 +213,13 @@ export default function Home() {
           setIsLoaded(true);
         }
       });
+
+      exitTl.to(panels, {
+        yPercent: (i) => i % 2 === 0 ? -100 : 100,
+        duration: 0.8,
+        ease: "expo.inOut",
+        stagger: 0.05
+      }, 0.1);
     });
 
     return () => {
@@ -524,7 +526,7 @@ export default function Home() {
   return (
     <div ref={containerRef} className="bg-black text-white min-h-screen">
       {/* Preloader */}
-      <div id="preloader" className="fixed inset-0 z-[999999] bg-black flex justify-center align-center overflow-hidden">
+      <div id="preloader" className="fixed inset-0 z-[999999] flex justify-center align-center overflow-hidden">
         <canvas id="loader-particles" className="absolute inset-0 pointer-events-none z-[1]"></canvas>
         <div className="preloader-panels absolute inset-0 flex z-0">
           <div className="preloader-panel flex-1 h-full bg-[#080808] will-change-transform"></div>
