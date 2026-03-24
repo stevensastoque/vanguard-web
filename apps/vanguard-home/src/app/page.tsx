@@ -32,18 +32,38 @@ export default function Home() {
 
   // 0. Cloudflare Turnstile Setup
   useEffect(() => {
-    if (turnstileVisible && (window as any).turnstile && turnstileContainerRef.current) {
-      try {
-        (window as any).turnstile.render(turnstileContainerRef.current, {
-          sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
-          callback: (token: string) => setTurnstileToken(token),
-          theme: 'dark'
-        });
-      } catch (e) {
-        console.error("Turnstile render error:", e);
+    let widgetId: string | null = null;
+    let isMounted = true;
+
+    const renderTurnstile = () => {
+      if (turnstileVisible && (window as any).turnstile && turnstileContainerRef.current && isMounted) {
+        try {
+          // If already rendered, don't do it again
+          if (turnstileContainerRef.current.children.length > 0) return;
+
+          widgetId = (window as any).turnstile.render(turnstileContainerRef.current, {
+            sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
+            callback: (token: string) => setTurnstileToken(token),
+            theme: 'dark'
+          });
+        } catch (e) {
+          console.error("Turnstile render error:", e);
+        }
       }
+    };
+
+    if (turnstileVisible) {
+      // Small delay to ensure React has finished updating the DOM
+      const timer = setTimeout(renderTurnstile, 100);
+      return () => {
+        isMounted = false;
+        clearTimeout(timer);
+        if (widgetId && (window as any).turnstile) {
+          (window as any).turnstile.remove(widgetId);
+        }
+      };
     }
-  }, [turnstileVisible]);
+  }, [turnstileVisible, isLoaded]); // Re-run when loaded as well to ensure window.turnstile is checked
 
   // 1. Preloader Particles & Main Logic
   useGSAP(() => {
@@ -808,11 +828,9 @@ export default function Home() {
                 </button>
                 <span className="bracket font-heading text-[1.5rem] text-white/30">]</span>
               </form>
-              {turnstileVisible && (
-                <div className="mt-[20px] flex justify-end">
-                  <div ref={turnstileContainerRef} id="turnstile-widget"></div>
-                </div>
-              )}
+              <div className={`mt-[20px] flex justify-end ${!turnstileVisible ? 'invisible h-0 opacity-0' : 'visible h-auto opacity-100'}`}>
+                <div ref={turnstileContainerRef} id="turnstile-widget"></div>
+              </div>
               {newsletterMsg.text && (
                 <p className={`mt-[15px] text-[0.65rem] font-mono tracking-[0.1em] uppercase ${newsletterMsg.type === 'success' ? 'text-[#00FF00]' : 'text-[#FF0000]'} text-right`}>
                   {newsletterMsg.text}
@@ -828,7 +846,7 @@ export default function Home() {
         </div>
         <Script
           src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-          strategy="lazyOnload"
+          strategy="afterInteractive"
         />
       </footer>
 
