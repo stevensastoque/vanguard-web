@@ -21,7 +21,9 @@
   },
   "optionalDependencies": {
     "@next/swc-linux-x64-gnu": "16.2.1",
-    "@next/swc-linux-x64-musl": "16.2.1"
+    "@next/swc-linux-x64-musl": "16.2.1",
+    "lightningcss-linux-x64-gnu": "^1.22.1",
+    "lightningcss-linux-x64-musl": "^1.22.1"
   }
 }
 
