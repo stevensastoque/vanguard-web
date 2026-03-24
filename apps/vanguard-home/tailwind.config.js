@@ -7,10 +7,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-        primary: "var(--primary)",
-        border: "var(--border)",
+        background: "var(--bg)",
+        foreground: "var(--text-primary)",
+        primary: "var(--accent)",
+        border: "rgba(255,255,255,0.1)",
       },
     },
   },

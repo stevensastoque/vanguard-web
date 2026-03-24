@@ -33,19 +33,22 @@ export default function Home() {
     // (Due to complexity, I'll implement the core Antigravity logic here)
     
     // Header Logic
-    const header = document.getElementById('main-header');
-    if (header) {
-      ScrollTrigger.create({
-        start: "top top",
-        onUpdate: (self) => {
-          header.classList.toggle('scrolled', self.scroll() > 50);
-        }
-      });
+    if (typeof document !== 'undefined') {
+      const header = document.getElementById('main-header');
+      if (header) {
+        ScrollTrigger.create({
+          start: "top top",
+          onUpdate: (self) => {
+            header.classList.toggle('scrolled', self.scroll() > 50);
+          }
+        });
+      }
     }
 
     // Hero Waves
-    const canvas = document.getElementById('hero-waves') as HTMLCanvasElement;
-    if (canvas) {
+    if (typeof document !== 'undefined') {
+      const canvas = document.getElementById('hero-waves') as HTMLCanvasElement;
+        if (canvas) {
         const ctx = canvas.getContext('2d');
         if (ctx) {
             let width: number, height: number;
@@ -81,8 +84,9 @@ export default function Home() {
     }
 
     // Word Rotator Logic
-    const dynamicWords = document.querySelectorAll('.dynamic-word.slide');
-    if (dynamicWords.length > 0) {
+    if (typeof document !== 'undefined') {
+      const dynamicWords = document.querySelectorAll('.dynamic-word.slide');
+      if (dynamicWords.length > 0) {
         let currentWordIndex = 0;
         gsap.set(dynamicWords[0], { y: 0, opacity: 1 });
         const rotate = () => {
@@ -96,9 +100,11 @@ export default function Home() {
     }
     
     // Immersive Scroll Logic
-    const wrap = document.querySelector('#dependency-immersive-wrap');
-    if (wrap) {
-        // (Simplified for migration phase)
+    if (typeof document !== 'undefined') {
+      const wrap = document.querySelector('#dependency-immersive-wrap');
+      if (wrap) {
+          // (Simplified for migration phase)
+      }
     }
 
   }, { scope: containerRef });
