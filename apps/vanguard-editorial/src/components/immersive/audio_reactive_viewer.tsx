@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useRef, useEffect } from "react";
+import { Suspense, useRef, useEffect, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import gsap from "gsap";
 import { useAudioAnalyzer } from "@/lib/hooks/useAudioAnalyzer";
+import { EpaycoCheckoutClient } from "@/components/checkout/epayco_checkout_client";
 
 export interface ScoreData {
   scoreTitle: string;
@@ -75,12 +76,16 @@ function FloatingScore({
 }
 
 // Movimiento de Parallax
-function CameraRig() {
+function CameraRig({ isCheckout }: { isCheckout: boolean }) {
   const { camera, mouse } = useThree();
   useFrame(() => {
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, mouse.x * 0.8, 0.05);
+    // Animación inmersiva: Al abrir checkout, empujamos la cámara hacia la derecha (+X) y miramos ligeramente a la izquierda
+    const targetX = isCheckout ? 3 + mouse.x * 0.2 : mouse.x * 0.8;
+    const targetLookAt = isCheckout ? new THREE.Vector3(2, 0, 0) : new THREE.Vector3(0, 0, 0);
+    
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 0.05);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, mouse.y * 0.8, 0.05);
-    camera.lookAt(0, 0, 0);
+    camera.lookAt(targetLookAt);
   });
   return null;
 }
@@ -99,6 +104,9 @@ export function AudioReactiveViewer({
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  
+  const [checkoutMode, setCheckoutMode] = useState(false);
 
   // Poka-yoke de Extracción de Audio (Performance Seguro)
   const { getAverageFrequency } = useAudioAnalyzer(audioRef);
@@ -124,6 +132,8 @@ export function AudioReactiveViewer({
               }
           }
       });
+      // Resetear modo al cerrar
+      setTimeout(() => setCheckoutMode(false), 500);
     }
   }, [isOpen]);
 
@@ -134,8 +144,9 @@ export function AudioReactiveViewer({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent 
-        className="max-w-[1400px] w-[95vw] h-[85vh] bg-black/95 backdrop-blur-3xl border border-white/10 p-0 overflow-hidden"
+        className="max-w-[1400px] w-[95vw] h-[85vh] !bg-black backdrop-blur-3xl border border-white/10 p-0 overflow-hidden"
       >
+        <DialogTitle className="sr-only">Previsualización de Partitura</DialogTitle>
         <div ref={containerRef} className="w-full h-full relative">
           
           <audio ref={audioRef} src={scoreData.audioUrl} loop crossOrigin="anonymous" />
@@ -146,7 +157,7 @@ export function AudioReactiveViewer({
               <ambientLight intensity={0.5} />
               <directionalLight position={[0, 5, 5]} intensity={1.5} color={accentColor} />
               <pointLight position={[0, -5, -5]} intensity={1} color="#ffffff" />
-              <CameraRig />
+              <CameraRig isCheckout={checkoutMode} />
               
               <Suspense fallback={null}>
                 {scoreData.previewPages.map((url, index) => (
@@ -162,23 +173,36 @@ export function AudioReactiveViewer({
             </Canvas>
           </div>
 
-          <div className="ui-overlay absolute inset-x-0 bottom-0 z-10 p-12 bg-gradient-to-t from-black via-black/80 to-transparent flex flex-col justify-end items-center pointer-events-none text-white">
-            <p className="text-sm font-mono tracking-[0.2em] mb-2 uppercase text-white/50">
-              Vanguard Musical Artifact
-            </p>
-            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tighter mb-8 drop-shadow-md">
-              {scoreData.scoreTitle}
-            </h2>
-            
-            <button 
-              className="pointer-events-auto px-10 py-4 rounded-full text-sm font-bold tracking-widest uppercase transition-all hover:scale-105 hover:opacity-90 active:scale-95 shadow-[0_0_40px_rgba(3,155,229,0.2)]"
-              style={{ backgroundColor: accentColor, color: "#ffffff" }}
-              onClick={() => alert(`Conectando con Stripe Billing por $${scoreData.price}...`)}
-            >
-              DESBLOQUEAR PARTITURA - ${scoreData.price}
-            </button>
-            <p className="text-white/30 text-xs mt-4">Previsualización Antigravity. Las páginas posteriores están codificadas vía DRM.</p>
+          <div ref={wrapperRef} className="ui-overlay absolute inset-0 z-10 hidden md:flex items-center justify-end px-12 pointer-events-none">
+            {checkoutMode && (
+               <EpaycoCheckoutClient 
+                 priceInCop={scoreData.price} 
+                 productId="550e8400-e29b-41d4-a716-446655440000" 
+                 onComplete={() => onClose(false)} 
+                 productTitle={scoreData.scoreTitle}
+               />
+            )}
           </div>
+
+          {!checkoutMode && (
+             <div className="ui-overlay absolute inset-x-0 bottom-0 z-10 p-12 bg-gradient-to-t from-black via-black/80 to-transparent flex flex-col justify-end items-center pointer-events-none text-white">
+                <p className="text-sm font-mono tracking-[0.2em] mb-2 uppercase text-white/50">
+                  Vanguard Musical Artifact
+                </p>
+                <h2 className="text-3xl md:text-5xl font-extrabold tracking-tighter mb-8 drop-shadow-md">
+                  {scoreData.scoreTitle}
+                </h2>
+                
+                <button 
+                  className="pointer-events-auto px-10 py-4 rounded-full text-sm font-bold tracking-widest uppercase transition-all hover:scale-105 hover:opacity-90 active:scale-95 shadow-[0_0_40px_rgba(3,155,229,0.2)]"
+                  style={{ backgroundColor: accentColor, color: "#ffffff" }}
+                  onClick={() => setCheckoutMode(true)}
+                >
+                  DESBLOQUEAR PARTITURA - ${scoreData.price}
+                </button>
+                <p className="text-white/30 text-xs mt-4">Previsualización Antigravity. Las páginas posteriores están codificadas vía DRM.</p>
+             </div>
+          )}
 
         </div>
       </DialogContent>

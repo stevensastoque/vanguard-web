@@ -1,0 +1,37 @@
+
+> vanguard-editorial@0.1.0 build
+> next build
+
+▲ Next.js 16.2.1 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.2s
+  Running TypeScript ...
+Failed to type check.
+
+./src/lib/hooks/useAudioAnalyzer.ts:69:46
+Type error: Argument of type 'Uint8Array<ArrayBufferLike>' is not assignable to parameter of type 'Uint8Array<ArrayBuffer>'.
+  Type 'ArrayBufferLike' is not assignable to type 'ArrayBuffer'.
+    Type 'SharedArrayBuffer' is missing the following properties from type 'ArrayBuffer': resizable, resize, detached, transfer, transferToFixedLength
+
+  [90m67 |[0m     [36mif[0m (!analyzerRef.current || !dataArrayRef.current) [36mreturn[0m [35m0[0m;
+  [90m68 |[0m     
+[31m[1m>[0m [90m69 |[0m     analyzerRef.current.getByteFrequencyData(dataArrayRef.current);
+  [90m   |[0m                                              [31m[1m^[0m
+  [90m70 |[0m     
+  [90m71 |[0m     [90m// Average the low frequencies for punchy reactivity[0m
+  [90m72 |[0m     [36mlet[0m sum = [35m0[0m;
+Next.js build worker exited with code: 1 and signal: null
+npm error Lifecycle script `build` failed with error:
+npm error code 1
+npm error path C:\Users\steve\Desktop\vanguardcompany.com.co\apps\vanguard-editorial
+npm error workspace vanguard-editorial@0.1.0
+npm error location C:\Users\steve\Desktop\vanguardcompany.com.co\apps\vanguard-editorial
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c next build
+npm notice
+npm notice New minor version of npm available! 11.9.0 -> 11.12.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.12.0
+npm notice To update run: npm install -g npm@11.12.0
+npm notice

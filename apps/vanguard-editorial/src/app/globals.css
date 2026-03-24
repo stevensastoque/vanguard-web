@@ -8,6 +8,7 @@
     --foreground: 0 0% 0%;
     --primary: 199 98% 45%; /* #039BE5 Poka-yoke */
     --primary-foreground: 0 0% 100%;
+    --border: 0 0% 85%;
     --radius: 0.5rem;
   }
  
@@ -16,15 +17,19 @@
     --foreground: 0 0% 100%;
     --primary: 199 98% 45%; /* #039BE5 Poka-yoke */
     --primary-foreground: 0 0% 100%;
+    --border: 0 0% 15%;
   }
 }
  
 @layer base {
   * {
-    @apply border-border;
+    border-color: hsl(var(--border));
+    border-width: 0;
+    border-style: solid;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
     transition: background-color 0.4s ease, color 0.4s ease;
   }
 }
