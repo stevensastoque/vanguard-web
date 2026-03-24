@@ -751,7 +751,7 @@ export default function Home() {
             </div>
         </div>
       </div>
-      <WhatsApp isLoaded={isLoaded} />
+      <WhatsApp isLoaded={isLoaded} menuOpen={menuOpen} />
     </div>
   );
 }
