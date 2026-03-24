@@ -87,6 +87,11 @@ export async function POST(req) {
 
     if (sbError) {
       console.error('Supabase DB Insert Error:', sbError);
+      // Return the error to the client for debugging
+      return NextResponse.json({ 
+        success: false, 
+        error: `Database Error: ${sbError.message}. Check RLS policies or Service Key.` 
+      }, { status: 500 });
     }
 
     console.log('Registro exitoso para:', email);
