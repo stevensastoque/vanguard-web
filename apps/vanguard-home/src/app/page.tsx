@@ -569,7 +569,7 @@ export default function Home() {
         </div>
 
         <div className="header-center absolute left-1/2 -translate-x-1/2 flex items-center transition-all duration-400">
-          <a href="#" className="logo">
+          <a href="/" className="logo">
             <img src="/assets/logo.webp" alt="Vanguard Logo" id="header-logo" className="h-[52px] w-auto transition-all duration-400" />
           </a>
         </div>
@@ -580,7 +580,10 @@ export default function Home() {
       </header>
 
       {/* Fullscreen Menu */}
-      <nav id="fullscreen-menu" className={`fixed inset-0 bg-[#CC1F1A] z-[999] flex justify-start items-center pl-[12vw] transition-opacity duration-600 ${menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+      <nav 
+        id="fullscreen-menu" 
+        className={`fullscreen-menu fixed inset-0 bg-[#CC1F1A] z-[999] flex justify-start items-center pl-[12vw] transition-all duration-600 ${menuOpen ? 'active opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+      >
         <ul className="fullscreen-menu-links list-none p-0 text-left">
             <li className={`my-[20px] transition-all duration-800 ${menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-[40px] opacity-0'}`} style={{transitionDelay: '0.1s'}}><a href="#academy" className="menu-link font-heading text-white no-underline text-[4.5rem] font-[800] uppercase tracking-[-0.02em] hover:bg-black hover:translate-x-[20px]" onClick={() => setMenuOpen(false)}>Academy</a></li>
             <li className={`my-[20px] transition-all duration-800 ${menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-[40px] opacity-0'}`} style={{transitionDelay: '0.2s'}}><a href="#editorial" className="menu-link font-heading text-white no-underline text-[4.5rem] font-[800] uppercase tracking-[-0.02em] hover:bg-black hover:translate-x-[20px]" onClick={() => setMenuOpen(false)}>Editorial</a></li>
