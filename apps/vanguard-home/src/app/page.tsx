@@ -32,58 +32,47 @@ export default function Home() {
 
   // 0. Cloudflare Turnstile Setup
   useEffect(() => {
-    let widgetId: string | null = null;
     let isMounted = true;
 
-    const renderTurnstile = () => {
-      if (!isMounted || !turnstileVisible || !(window as any).turnstile) return;
-      
-      const containerIds = ['turnstile-widget-container', 'turnstile-widget-container-menu'];
-      
-      containerIds.forEach(id => {
-        const container = document.getElementById(id);
-        if (container && container.children.length === 0) {
-          try {
-            const id_widget = (window as any).turnstile.render(container, {
-              sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
-              callback: (token: string) => setTurnstileToken(token),
-              theme: 'dark'
-            });
-            console.log(`Turnstile rendered in ${id} with ID ${id_widget}`);
-          } catch (e) {
-            console.error(`Turnstile error in ${id}:`, e);
-          }
-        }
-      });
+    // Define the global callback for Turnstile
+    (window as any).onTurnstileSuccess = (token: string) => {
+      if (isMounted) {
+        console.log("Turnstile: Token received");
+        setTurnstileToken(token);
+      }
     };
 
-    // Callback for when script is loaded
-    (window as any).onloadTurnstileCallback = () => {
-      console.log("Turnstile: Script loaded, attempting render...");
-      renderTurnstile();
+    const tryImplicitRender = () => {
+      if (turnstileVisible && (window as any).turnstile && isMounted) {
+        try {
+          (window as any).turnstile.implicitRender();
+          console.log("Turnstile: Implicit render triggered");
+        } catch (e) {
+          console.error("Turnstile render error:", e);
+        }
+      }
     };
 
     if (turnstileVisible) {
       if ((window as any).turnstile) {
-        renderTurnstile();
+        tryImplicitRender();
       } else {
-        // Poll for turnstile availability
-        const checkInterval = setInterval(() => {
+        const interval = setInterval(() => {
           if ((window as any).turnstile) {
-            clearInterval(checkInterval);
-            renderTurnstile();
+            clearInterval(interval);
+            tryImplicitRender();
           }
         }, 500);
-        setTimeout(() => clearInterval(checkInterval), 5000);
+        setTimeout(() => clearInterval(interval), 5000);
       }
     }
 
     return () => {
       isMounted = false;
-      if (widgetId && (window as any).turnstile) {
-        try {
-          (window as any).turnstile.remove(widgetId);
-        } catch (e) {}
+      // Note: We don't necessarily need to remove explicit widgets if using implicit,
+      // but cleaning up is good. window.turnstile.reset() is another option.
+      if ((window as any).turnstile) {
+        try { (window as any).turnstile.reset(); } catch (e) {}
       }
     };
   }, [turnstileVisible]);
@@ -709,7 +698,12 @@ export default function Home() {
                 <span className="bracket font-heading text-[1.5rem] text-white/40">]</span>
               </form>
               <div className={`mt-[15px] flex justify-end ${!turnstileVisible ? 'invisible h-0 opacity-0' : 'visible h-auto opacity-100'}`}>
-                <div id="turnstile-widget-container-menu"></div>
+                <div 
+                  className="cf-turnstile" 
+                  data-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA'} 
+                  data-callback="onTurnstileSuccess" 
+                  data-theme="dark"
+                ></div>
               </div>
               {newsletterMsg.text && (
                 <p className={`mt-[20px] text-[0.65rem] font-mono tracking-[0.1em] uppercase ${newsletterMsg.type === 'success' ? 'text-white' : 'text-[#FFDADA]'} text-right`}>
@@ -855,7 +849,12 @@ export default function Home() {
                 <span className="bracket font-heading text-[1.5rem] text-white/30">]</span>
               </form>
               <div className={`mt-[20px] flex justify-end ${!turnstileVisible ? 'invisible h-0 opacity-0' : 'visible h-auto opacity-100'}`}>
-                <div id="turnstile-widget-container"></div>
+                <div 
+                  className="cf-turnstile" 
+                  data-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA'} 
+                  data-callback="onTurnstileSuccess" 
+                  data-theme="dark"
+                ></div>
               </div>
               {newsletterMsg.text && (
                 <p className={`mt-[15px] text-[0.65rem] font-mono tracking-[0.1em] uppercase ${newsletterMsg.type === 'success' ? 'text-[#00FF00]' : 'text-[#FF0000]'} text-right`}>
