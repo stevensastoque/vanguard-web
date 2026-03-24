@@ -36,34 +36,57 @@ export default function Home() {
     let isMounted = true;
 
     const renderTurnstile = () => {
-      if (turnstileVisible && (window as any).turnstile && turnstileContainerRef.current && isMounted) {
-        try {
-          // If already rendered, don't do it again
-          if (turnstileContainerRef.current.children.length > 0) return;
-
-          widgetId = (window as any).turnstile.render(turnstileContainerRef.current, {
-            sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
-            callback: (token: string) => setTurnstileToken(token),
-            theme: 'dark'
-          });
-        } catch (e) {
-          console.error("Turnstile render error:", e);
+      if (!isMounted || !turnstileVisible || !(window as any).turnstile) return;
+      
+      const containerIds = ['turnstile-widget-container', 'turnstile-widget-container-menu'];
+      
+      containerIds.forEach(id => {
+        const container = document.getElementById(id);
+        if (container && container.children.length === 0) {
+          try {
+            const id_widget = (window as any).turnstile.render(container, {
+              sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
+              callback: (token: string) => setTurnstileToken(token),
+              theme: 'dark'
+            });
+            console.log(`Turnstile rendered in ${id} with ID ${id_widget}`);
+          } catch (e) {
+            console.error(`Turnstile error in ${id}:`, e);
+          }
         }
-      }
+      });
+    };
+
+    // Callback for when script is loaded
+    (window as any).onloadTurnstileCallback = () => {
+      console.log("Turnstile: Script loaded, attempting render...");
+      renderTurnstile();
     };
 
     if (turnstileVisible) {
-      // Small delay to ensure React has finished updating the DOM
-      const timer = setTimeout(renderTurnstile, 100);
-      return () => {
-        isMounted = false;
-        clearTimeout(timer);
-        if (widgetId && (window as any).turnstile) {
-          (window as any).turnstile.remove(widgetId);
-        }
-      };
+      if ((window as any).turnstile) {
+        renderTurnstile();
+      } else {
+        // Poll for turnstile availability
+        const checkInterval = setInterval(() => {
+          if ((window as any).turnstile) {
+            clearInterval(checkInterval);
+            renderTurnstile();
+          }
+        }, 500);
+        setTimeout(() => clearInterval(checkInterval), 5000);
+      }
     }
-  }, [turnstileVisible, isLoaded]); // Re-run when loaded as well to ensure window.turnstile is checked
+
+    return () => {
+      isMounted = false;
+      if (widgetId && (window as any).turnstile) {
+        try {
+          (window as any).turnstile.remove(widgetId);
+        } catch (e) {}
+      }
+    };
+  }, [turnstileVisible]);
 
   // 1. Preloader Particles & Main Logic
   useGSAP(() => {
@@ -685,8 +708,11 @@ export default function Home() {
                 </button>
                 <span className="bracket font-heading text-[1.5rem] text-white/40">]</span>
               </form>
+              <div className={`mt-[15px] flex justify-end ${!turnstileVisible ? 'invisible h-0 opacity-0' : 'visible h-auto opacity-100'}`}>
+                <div id="turnstile-widget-container-menu"></div>
+              </div>
               {newsletterMsg.text && (
-                <p className={`mt-[20px] text-[0.65rem] font-mono tracking-[0.1em] uppercase ${newsletterMsg.type === 'success' ? 'text-white' : 'text-black'} text-right`}>
+                <p className={`mt-[20px] text-[0.65rem] font-mono tracking-[0.1em] uppercase ${newsletterMsg.type === 'success' ? 'text-white' : 'text-[#FFDADA]'} text-right`}>
                   {newsletterMsg.text}
                 </p>
               )}
@@ -829,7 +855,7 @@ export default function Home() {
                 <span className="bracket font-heading text-[1.5rem] text-white/30">]</span>
               </form>
               <div className={`mt-[20px] flex justify-end ${!turnstileVisible ? 'invisible h-0 opacity-0' : 'visible h-auto opacity-100'}`}>
-                <div ref={turnstileContainerRef} id="turnstile-widget"></div>
+                <div id="turnstile-widget-container"></div>
               </div>
               {newsletterMsg.text && (
                 <p className={`mt-[15px] text-[0.65rem] font-mono tracking-[0.1em] uppercase ${newsletterMsg.type === 'success' ? 'text-[#00FF00]' : 'text-[#FF0000]'} text-right`}>
@@ -845,7 +871,7 @@ export default function Home() {
           <p className="footer-tagline font-mono text-[0.6rem] tracking-[0.45em] font-[400] text-white/50 uppercase opacity-80">POTENCIANDO EL ARTE EN LATINOAMÉRICA</p>
         </div>
         <Script
-          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onloadTurnstileCallback"
           strategy="afterInteractive"
         />
       </footer>
