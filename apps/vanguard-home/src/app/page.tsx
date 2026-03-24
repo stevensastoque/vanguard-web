@@ -535,8 +535,8 @@ export default function Home() {
         return;
       }
 
-      // Get the honeypot value if we add it to the DOM
-      const honeypot = (e.currentTarget as HTMLFormElement).elements.namedItem("username_validation") as HTMLInputElement;
+      const form = e.currentTarget as HTMLFormElement;
+      const honeypot = form.elements.namedItem("username_validation") as HTMLInputElement;
 
       const response = await fetch("/api/subscribe", {
         method: "POST",
@@ -553,18 +553,18 @@ export default function Home() {
       const data = await response.json();
 
       if (!response.ok) {
-        if (data.error?.includes("already") || response.status === 400) {
-          setNewsletterMsg({ text: "Ya estás en nuestra lista de vanguardia.", type: "error" });
-        } else {
-          throw new Error(data.error || "Algo salió mal");
-        }
+        // If the API provided a specific error, use it
+        setNewsletterMsg({ 
+          text: data.error || "Algo salió mal. Inténtalo de nuevo.", 
+          type: "error" 
+        });
       } else {
         setNewsletterEmail("");
         setNewsletterMsg({ text: "¡Casi estás! Revisa tu bandeja de entrada para confirmar.", type: "success" });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Newsletter Error:", err);
-      setNewsletterMsg({ text: "Algo salió mal. Inténtalo de nuevo.", type: "error" });
+      setNewsletterMsg({ text: "Error de conexión. Inténtalo de nuevo.", type: "error" });
     } finally {
       setNewsletterLoading(false);
     }
