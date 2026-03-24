@@ -190,6 +190,11 @@ export default function Home() {
     enterBtn.addEventListener('click', () => {
       if (isExploding) return;
       isExploding = true;
+      console.log("Vanguard: Starting exit sequence...");
+      
+      // Unblock interaction immediately
+      preloader.style.pointerEvents = 'none';
+      
       gsap.to(loaderCanvas, { opacity: 0, duration: 0.3 });
       gsap.to('.loader-bg-noise', { opacity: 0, duration: 0.1 });
 
@@ -207,6 +212,7 @@ export default function Home() {
       const panels = document.querySelectorAll('.preloader-panel');
       const exitTl = gsap.timeline({
         onComplete: () => {
+          console.log("Vanguard: Exit sequence complete.");
           preloader.classList.add('hidden');
           document.body.classList.remove('preloading');
           document.body.classList.add('loaded');

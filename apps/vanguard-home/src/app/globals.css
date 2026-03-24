@@ -45,7 +45,6 @@ body.preloading {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: #000;
     z-index: 999999;
     display: flex;
     justify-content: center;
