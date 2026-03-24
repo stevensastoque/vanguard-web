@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import { createClient } from "@supabase/supabase-js";
+import WhatsApp from "@/components/WhatsApp";
 
 // Supabase configuration
 const supabaseUrl = 'https://zfvmhaopnivokrnnqfnb.supabase.co';
@@ -750,6 +751,7 @@ export default function Home() {
             </div>
         </div>
       </div>
+      <WhatsApp isLoaded={isLoaded} />
     </div>
   );
 }
