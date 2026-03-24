@@ -1,5 +1,30 @@
+import { Syne, Inter, Montserrat, Space_Mono } from "next/font/google";
 import "./globals.css";
-// import { GeistSans } from 'geist/font/sans'; // Ensure you have this package installed
+
+const syne = Syne({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-alt",
+  display: "swap",
+});
+
+const spaceMono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata = {
   title: "Vanguard Global Core",
@@ -12,8 +37,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className="dark">
-      <body className={`antialiased bg-background text-foreground`}>
+    <html lang="es" className={`${syne.variable} ${inter.variable} ${montserrat.variable} ${spaceMono.variable} dark`}>
+      <body className="antialiased bg-background text-foreground font-body">
         {children}
       </body>
     </html>

@@ -555,8 +555,8 @@ export default function Home() {
       <header id="main-header" className={`fixed top-0 w-full px-[80px] py-[30px] flex justify-between items-center z-[1000] transition-all duration-600 ${menuOpen ? 'menu-open' : ''}`}>
         <div className="header-left flex items-center">
           <div className={`hamburger-menu relative w-[28px] h-[12px] flex flex-col justify-between z-[1001] cursor-none ${menuOpen ? 'active' : ''}`} id="hamburger-btn" onClick={() => setMenuOpen(!menuOpen)}>
-            <span className={`bar w-full h-[2px] bg-white transition-all duration-400 origin-center ${menuOpen ? 'translate-y-[5px] rotate-[45deg]' : ''}`}></span>
-            <span className={`bar w-full h-[2px] bg-white transition-all duration-400 origin-center ${menuOpen ? 'translate-y-[-5px] rotate-[-45deg]' : ''}`}></span>
+            <span className="bar w-full h-[2px] bg-white transition-all duration-400 origin-center"></span>
+            <span className="bar w-full h-[2px] bg-white transition-all duration-400 origin-center"></span>
           </div>
         </div>
 

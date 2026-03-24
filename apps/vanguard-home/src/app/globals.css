@@ -8,11 +8,6 @@
     --text-primary: #ffffff;
     --text-muted: rgba(255, 255, 255, 0.5);
     --accent: #8A2BE2;
-    /* Default */
-    --font-heading: 'Syne', sans-serif;
-    --font-body: 'Inter', sans-serif;
-    --font-alt: 'Montserrat', sans-serif;
-    --font-mono: 'Space Mono', monospace;
 }
 
 * {
