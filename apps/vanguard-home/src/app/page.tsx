@@ -82,6 +82,7 @@ export default function Home() {
             draw();
         }
     }
+  }
 
     // Word Rotator Logic
     if (typeof document !== 'undefined') {
@@ -97,6 +98,7 @@ export default function Home() {
             gsap.fromTo(next, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power2.inOut" });
         };
         setInterval(rotate, 3000);
+      }
     }
     
     // Immersive Scroll Logic
