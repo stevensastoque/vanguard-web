@@ -85,17 +85,49 @@ export async function POST(req) {
         username_validation: username_validation || null
       }], { onConflict: 'email' });
 
-    if (sbError) {
-      console.error('Supabase DB Insert Error:', sbError);
-      // Return the error to the client for debugging
-      return NextResponse.json({ 
-        success: false, 
-        error: `Database Error: ${sbError.message}. Check RLS policies or Service Key.` 
-      }, { status: 500 });
+    const resendApiKey = process.env.RESEND_API_KEY;
+
+    // 5. Send Welcome/Confirmation Email via Resend
+    if (resendApiKey) {
+      try {
+        const resendRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: 'Vanguard <no-reply@vanguardcompany.com.co>',
+            to: [email],
+            subject: 'BIENVENIDO A LA VANGUARDIA',
+            html: `
+              <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 40px; background-color: #000; color: #fff; border-radius: 20px;">
+                <h1 style="font-size: 32px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 24px; text-transform: uppercase;">BIENVENIDO A LA VANGUARDIA</h1>
+                <p style="font-size: 16px; line-height: 1.6; color: rgba(255,255,255,0.7); margin-bottom: 32px;">
+                  Tu suscripción ha sido confirmada con éxito. Ya eres parte de nuestra red exclusiva para potenciar el arte en Latinoamérica.
+                </p>
+                <a href="https://vanguardcompany.com.co" style="display: inline-block; background-color: #CC1F1A; color: #fff; padding: 16px 32px; border-radius: 50px; text-decoration: none; font-weight: 800; font-size: 14px; letter-spacing: 0.1em;">VOLVER AL PORTAL</a>
+                <p style="margin-top: 40px; font-size: 12px; color: rgba(255,255,255,0.4);">
+                  Vanguard Company SAS &copy; 2026. Todos los derechos reservados.
+                </p>
+              </div>
+            `,
+          }),
+        });
+
+        if (!resendRes.ok) {
+          const resendError = await resendRes.json();
+          console.error('Resend Error:', resendError);
+        } else {
+          console.log('Resend Email sent successfully');
+        }
+      } catch (err) {
+        console.error('Failed to call Resend API:', err);
+      }
     }
 
-    console.log('Registro exitoso para:', email);
-    return NextResponse.json({ success: true });
+    console.log('Registration successful for:', email);
+    return NextResponse.json({ success: true, message: '¡Casi listo! Revisa tu bandeja de entrada.' });
 
   } catch (error) {
     console.error('Fatal API Error:', error);
